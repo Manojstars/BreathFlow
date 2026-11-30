@@ -69,6 +69,19 @@ val allTechniques = listOf(
         cycles = 6
     ),
     Technique(
+        id = "sip",
+        name = "Sip breathing (for sleep)",
+        origin = "Western · breathwork for sleep",
+        summary = "Three short sips in through the nose, filling the lungs a little more each time, then one slow exhale for 6. The long exhale helps the mind slow down before sleep.",
+        steps = listOf(
+            Step(PhaseType.SIP, 1000, "Sip in"),
+            Step(PhaseType.SIP, 1000, "Sip again"),
+            Step(PhaseType.SIP, 1000, "One more sip"),
+            Step(PhaseType.EXHALE, 6000, "Slowly release")
+        ),
+        cycles = 5
+    ),
+    Technique(
         id = "resonance",
         name = "Coherent breathing",
         origin = "Western · heart-rate variability research",
