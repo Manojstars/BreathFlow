@@ -29,9 +29,12 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -44,6 +47,23 @@ import com.breathflow.app.Technique
 private val lengthOptions = listOf(0 to "Open", 5 to "5 min", 10 to "10 min", 15 to "15 min", 20 to "20 min")
 
 private fun mmss(totalSeconds: Int): String = "%d:%02d".format(totalSeconds / 60, totalSeconds % 60)
+
+private fun secondsLabel(millis: Long): String =
+    if (millis % 1000L == 0L) "${millis / 1000}s" else "${millis / 1000.0}s"
+
+/** Reel-style pattern line, e.g. "Sip 1s · Sip 1s · Sip 1s · Out 6s". */
+private fun patternSubtitle(technique: Technique): String =
+    technique.steps.joinToString(" · ") { step ->
+        val word = when (step.type) {
+            com.breathflow.app.PhaseType.INHALE -> "In"
+            com.breathflow.app.PhaseType.SIP -> "Sip"
+            com.breathflow.app.PhaseType.EXHALE -> "Out"
+            com.breathflow.app.PhaseType.HOLD_FULL, com.breathflow.app.PhaseType.HOLD_EMPTY -> "Hold"
+            com.breathflow.app.PhaseType.OBSERVE -> "Observe"
+            com.breathflow.app.PhaseType.HUM -> "Hum"
+        }
+        "$word ${secondsLabel(step.millis)}"
+    }
 
 @Composable
 fun SessionScreen(
@@ -99,41 +119,69 @@ fun SessionScreen(
                 Text("← Back", color = MaterialTheme.colorScheme.primary)
             }
         }
-        Text(
-            text = technique.name,
-            style = MaterialTheme.typography.titleLarge,
-            color = MaterialTheme.colorScheme.onBackground
-        )
-
-        // Animation
+        // The stage: reel-style visual with the title at the top of the
+        // animation and the synced instruction line at its bottom.
         Box(
-            modifier = Modifier.fillMaxWidth().weight(1f).padding(vertical = 8.dp),
-            contentAlignment = Alignment.Center
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f)
+                .padding(vertical = 8.dp)
+                .clip(RoundedCornerShape(28.dp))
+                .semantics { contentDescription = "Breathing guide. $status" }
         ) {
             LungsAnimation(
-                phase = state.phase,
-                progress = if (state.running) state.phaseProgress else 0f,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .semantics { contentDescription = "Breathing guide. $status" }
+                technique = technique,
+                state = state,
+                modifier = Modifier.fillMaxSize()
             )
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text(
+                    text = technique.name,
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    color = Color.White,
+                    textAlign = TextAlign.Center
+                )
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = patternSubtitle(technique),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = Color.White.copy(alpha = 0.75f),
+                    textAlign = TextAlign.Center
+                )
+            }
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .align(Alignment.BottomCenter)
+                    .padding(horizontal = 20.dp, vertical = 16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text(
+                    text = when {
+                        state.running -> state.cue ?: state.phase.label
+                        state.finished -> "Session complete"
+                        else -> "Ready when you are"
+                    },
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = Color.White,
+                    textAlign = TextAlign.Center
+                )
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = detail,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = Color.White.copy(alpha = 0.75f),
+                    textAlign = TextAlign.Center
+                )
+            }
         }
 
-        Text(
-            text = status,
-            style = MaterialTheme.typography.displaySmall,
-            fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.primary
-        )
-        Spacer(Modifier.height(4.dp))
-        Text(
-            text = detail,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 12.dp)
-        )
-
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(8.dp))
 
         // Controls card
         Surface(
