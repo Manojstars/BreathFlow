@@ -21,6 +21,8 @@ data class BreathState(
     val finished: Boolean = false,
     val phase: PhaseType = PhaseType.INHALE,
     val phaseProgress: Float = 0f,   // 0..1 within the current phase
+    val stepIndex: Int = 0,          // which step of the technique is active
+    val cue: String? = null,         // spoken / displayed instruction for the active step
     val cycle: Int = 0,
     val totalCycles: Int = 0,
     val secondsLeft: Int = 0,        // seconds left in the current phase
@@ -57,7 +59,7 @@ class BreathSession(
                 if (technique.cycles != 0 && cycle >= technique.cycles) break
                 cycle++
 
-                for (step in technique.steps) {
+                for ((stepIndex, step) in technique.steps.withIndex()) {
                     val durationMs = (step.millis * pace.factor).toLong()
                     val begin = System.nanoTime()
 
@@ -75,6 +77,8 @@ class BreathSession(
                             running = true,
                             phase = step.type,
                             phaseProgress = progress,
+                            stepIndex = stepIndex,
+                            cue = step.cue,
                             cycle = cycle,
                             totalCycles = technique.cycles,
                             secondsLeft = ((durationMs - elapsedMs).coerceAtLeast(0) + 999).div(1000).toInt(),
