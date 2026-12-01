@@ -131,9 +131,6 @@ val allTechniques = listOf(
         name = "Anapana (Vipassana)",
         origin = "Vipassana · Buddhist, Goenka tradition",
         summary = "Do not control the breath at all — no counting, no deepening. Simply rest your attention on the natural breath where it touches the nostrils and the upper lip, and when the mind wanders, gently bring it back. That returning is the practice. Sit for ten minutes or more; use the Length setting as your sitting timer.",
-        // Observation is not a pattern: five quiet minutes of sitting, one
-        // gentle spoken reminder per minute, then silence. The session runs
-        // until the chosen length ends or you stop it.
         steps = listOf(
             Step(PhaseType.OBSERVE, 60000, "Notice the natural breath at the nostrils — do not change it"),
             Step(PhaseType.OBSERVE, 60000, "Feel the touch of the air at the nostrils and the upper lip"),
@@ -181,8 +178,6 @@ val allTechniques = listOf(
         name = "Kapalabhati (skull shining)",
         origin = "Yoga · energising breath",
         summary = "Sit tall, on an empty stomach. Each stroke is a short, sharp exhale driven by the belly snapping in — the inhale is passive, the belly simply releases and the air falls back in. One stroke per second, in rounds of 30, with slow breaths between rounds. Only the belly moves; chest, shoulders and face stay still.",
-        // One round: a settling inhale, 30 strokes at ~1/second
-        // (out 0.4s, passive in 0.6s), then 3 slow recovery breaths.
         steps = buildList {
             add(Step(PhaseType.INHALE, 2500, "Take a slow, deep breath in"))
             repeat(30) {
