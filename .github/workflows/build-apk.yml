@@ -39,7 +39,7 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           if [ -n "$KEYSTORE_B64" ]; then
-            echo "$KEYSTORE_B64" | base64 -d > release.keystore
+          printf '%s' "$KEYSTORE_B64" | tr -cd 'A-Za-z0-9+/=' | base64 -d > release.keystore
             export KEYSTORE_FILE="$PWD/release.keystore"
             gradle :app:assembleRelease --no-daemon
             cp app/build/outputs/apk/release/app-release.apk BreathFlow-v1.3.apk
