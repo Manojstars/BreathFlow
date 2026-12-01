@@ -1,5 +1,6 @@
 package com.breathflow.app.ui
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -33,6 +34,7 @@ private fun categoryIcon(category: String): String = when (category) {
     else -> "✨"
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun TechniqueListScreen(onSelect: (Technique) -> Unit) {
     // Group by tradition: "Western", "Yoga", "Vipassana".
@@ -56,7 +58,7 @@ fun TechniqueListScreen(onSelect: (Technique) -> Unit) {
             groups.forEach { (category, techniques) ->
                 item {
                     Row(
-                        modifier = Modifier.fillMaxWidth().padding(top = 20.dp, bottom = 6.dp),
+                        modifier = Modifier.fillMaxWidth().padding(top = 20.dp, bottom = 6.dp).animateItem(),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
@@ -72,7 +74,7 @@ fun TechniqueListScreen(onSelect: (Technique) -> Unit) {
                 items(techniques) { technique ->
                     Card(
                         onClick = { onSelect(technique) },
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp),
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp).animateItem(),
                         shape = RoundedCornerShape(22.dp),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
