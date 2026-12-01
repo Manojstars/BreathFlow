@@ -4,6 +4,9 @@ on:
   push:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -24,10 +27,39 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Build debug APK
-        run: gradle :app:assembleDebug --no-daemon
+      # Builds the signed release APK when the release keystore secret has
+      # been set up (see RELEASE_SIGNING.md); until then it builds the debug
+      # APK, exactly as v1.0–v1.2 were built, so a build never fails just
+      # because the one-time keystore setup hasn't happened yet.
+      - name: Build APK
+        env:
+          KEYSTORE_B64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > release.keystore
+            export KEYSTORE_FILE="$PWD/release.keystore"
+            gradle :app:assembleRelease --no-daemon
+            cp app/build/outputs/apk/release/app-release.apk BreathFlow-v1.3.apk
+          else
+            gradle :app:assembleDebug --no-daemon
+            cp app/build/outputs/apk/debug/app-debug.apk BreathFlow-v1.3.apk
+          fi
 
       - uses: actions/upload-artifact@v4
         with:
-          name: BreathFlow-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: BreathFlow-v1.3-apk
+          path: BreathFlow-v1.3.apk
+
+      # Also attach the APK to the v1.3 GitHub release so it can be
+      # downloaded directly, without needing a GitHub login.
+      - name: Publish APK to the v1.3 release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view v1.3 >/dev/null 2>&1 || gh release create v1.3 \
+            --title "BreathFlow v1.3" \
+            --notes "Corrected breathing techniques (researched protocols) and a rebuilt, flowing UI: options fade away during a session, smooth screen transitions, and a Namaste closing screen."
+          gh release upload v1.3 BreathFlow-v1.3.apk --clobber
