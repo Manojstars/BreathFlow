@@ -13,7 +13,7 @@ enum class PhaseType(val label: String) {
 
 /**
  * One phase in a cycle. [cue] is spoken at the start of the phase.
- * Pass cue = null for phases too fast to speak (e.g. Kapalabhati).
+ * Pass cue = null for phases too fast to speak (e.g. Kapalabhati strokes).
  */
 data class Step(
     val type: PhaseType,
@@ -28,31 +28,37 @@ data class Technique(
     val summary: String,
     val steps: List<Step>,
     val cycles: Int = 0,          // 0 = run until stopped
-    val caution: String? = null
+    val caution: String? = null,
+    /** Overrides the auto-generated pattern line when steps don't read well as a list (Anapana, Kapalabhati). */
+    val patternLabel: String? = null
 )
 
+/**
+ * Timings verified against standard protocols on 2026-12-01 —
+ * see TECHNIQUES-RESEARCH.md in the repo for the source for every pattern.
+ */
 val allTechniques = listOf(
     Technique(
         id = "box",
         name = "Box breathing",
         origin = "Western · used by Navy SEALs and clinicians",
-        summary = "Four equal counts: in, hold, out, hold. Steadies focus and calms stress quickly.",
+        summary = "Four equal counts: in, hold, out, hold — all through the nose, after one full exhale to empty. Steadies focus and calms stress quickly. About five minutes is a full practice.",
         steps = listOf(
-            Step(PhaseType.INHALE, 4000),
-            Step(PhaseType.HOLD_FULL, 4000),
-            Step(PhaseType.EXHALE, 4000),
-            Step(PhaseType.HOLD_EMPTY, 4000)
+            Step(PhaseType.INHALE, 4000, "Breathe in through your nose"),
+            Step(PhaseType.HOLD_FULL, 4000, "Hold — lungs full"),
+            Step(PhaseType.EXHALE, 4000, "Breathe out slowly"),
+            Step(PhaseType.HOLD_EMPTY, 4000, "Hold — lungs empty")
         )
     ),
     Technique(
         id = "478",
         name = "4-7-8 relaxing breath",
         origin = "Western · Dr. Andrew Weil",
-        summary = "Inhale 4, hold 7, exhale 8. The long exhale encourages sleep and slows the heart rate.",
+        summary = "Keep the tip of your tongue behind your upper front teeth throughout. Exhale completely through your mouth with a whoosh, then: inhale quietly through the nose 4, hold 7, whoosh out through the mouth 8. The ratio matters more than the speed. No more than four breaths in a session while you are starting out.",
         steps = listOf(
-            Step(PhaseType.INHALE, 4000),
+            Step(PhaseType.INHALE, 4000, "Inhale quietly through your nose"),
             Step(PhaseType.HOLD_FULL, 7000),
-            Step(PhaseType.EXHALE, 8000)
+            Step(PhaseType.EXHALE, 8000, "Whoosh out through your mouth")
         ),
         cycles = 4
     ),
@@ -60,19 +66,18 @@ val allTechniques = listOf(
         id = "sigh",
         name = "Physiological sigh",
         origin = "Western · Stanford research, 2023",
-        summary = "Two sips in through the nose, then one long slow exhale. The fastest known way to lower stress in the moment.",
+        summary = "One full inhale through the nose, a second short sip on top, then one long slow exhale through the mouth. One to three sighs calm you in the moment; repeated steadily for about five minutes it becomes cyclic sighing, the pattern that beat mindfulness for mood in the Stanford trial.",
         steps = listOf(
-            Step(PhaseType.SIP, 1200, "Sip in"),
-            Step(PhaseType.SIP, 800, "Top up"),
-            Step(PhaseType.EXHALE, 6000, "Long, slow breath out")
-        ),
-        cycles = 6
+            Step(PhaseType.INHALE, 2000, "Breathe in through your nose"),
+            Step(PhaseType.SIP, 1000, "Top up — one short extra sip"),
+            Step(PhaseType.EXHALE, 7000, "Long, slow exhale through your mouth")
+        )
     ),
     Technique(
         id = "sip",
         name = "Sip breathing (for sleep)",
         origin = "Western · breathwork for sleep",
-        summary = "Three short sips in through the nose, filling the lungs a little more each time, then one slow exhale for 6. The long exhale helps the mind slow down before sleep.",
+        summary = "A sleep variant of the physiological sigh: three short sips in through the nose, filling the lungs a little more each time, then one slow exhale for 6. The long exhale helps the mind slow down before sleep.",
         steps = listOf(
             Step(PhaseType.SIP, 1000, "Sip in"),
             Step(PhaseType.SIP, 1000, "Sip again"),
@@ -85,7 +90,7 @@ val allTechniques = listOf(
         id = "resonance",
         name = "Coherent breathing",
         origin = "Western · heart-rate variability research",
-        summary = "About 5.5 breaths per minute, even in and out. Balances the nervous system.",
+        summary = "About 5.5 breaths per minute — the heart's resonance frequency — even in and out, no holds. Balances the nervous system.",
         steps = listOf(
             Step(PhaseType.INHALE, 5500),
             Step(PhaseType.EXHALE, 5500)
@@ -94,8 +99,8 @@ val allTechniques = listOf(
     Technique(
         id = "equal",
         name = "Equal breathing",
-        origin = "Western · simple relaxation method",
-        summary = "Breathe in and out for the same length. Simple, good for beginners.",
+        origin = "Yoga · Sama Vritti",
+        summary = "Sama Vritti: breathe in and out for exactly the same length, smoothly, through the nose. Simple, good for beginners.",
         steps = listOf(
             Step(PhaseType.INHALE, 4000),
             Step(PhaseType.EXHALE, 4000)
@@ -105,9 +110,9 @@ val allTechniques = listOf(
         id = "pursed",
         name = "Pursed-lip breathing",
         origin = "Western · used in COPD and breathlessness care",
-        summary = "Breathe in through the nose, then out slowly through pursed lips. Eases breathlessness.",
+        summary = "Breathe in through the nose for 2, then out for at least twice as long through pursed lips, as if cooling hot soup. Eases breathlessness.",
         steps = listOf(
-            Step(PhaseType.INHALE, 2000),
+            Step(PhaseType.INHALE, 2000, "Breathe in through your nose"),
             Step(PhaseType.EXHALE, 4000, "Out slowly through pursed lips")
         )
     ),
@@ -115,7 +120,7 @@ val allTechniques = listOf(
         id = "belly",
         name = "Diaphragmatic belly breathing",
         origin = "Western · core of most relaxation programs",
-        summary = "Breathe deep into the belly, not the chest. Longer exhales than inhales.",
+        summary = "Breathe deep into the belly, not the chest — rest one hand on your chest and one on your belly, and let only the belly hand move much. Longer exhales than inhales.",
         steps = listOf(
             Step(PhaseType.INHALE, 4000, "Breathe into your belly"),
             Step(PhaseType.EXHALE, 6000)
@@ -125,40 +130,47 @@ val allTechniques = listOf(
         id = "anapana",
         name = "Anapana (Vipassana)",
         origin = "Vipassana · Buddhist, Goenka tradition",
-        summary = "Do not control the breath. Simply notice its natural flow at the nostrils and the upper lip. Builds steady awareness.",
+        summary = "Do not control the breath at all — no counting, no deepening. Simply rest your attention on the natural breath where it touches the nostrils and the upper lip, and when the mind wanders, gently bring it back. That returning is the practice. Sit for ten minutes or more; use the Length setting as your sitting timer.",
+        // Observation is not a pattern: five quiet minutes of sitting, one
+        // gentle spoken reminder per minute, then silence. The session runs
+        // until the chosen length ends or you stop it.
         steps = listOf(
-            Step(PhaseType.OBSERVE, 8000, "Notice the natural breath at the nostrils")
-        )
+            Step(PhaseType.OBSERVE, 60000, "Notice the natural breath at the nostrils — do not change it"),
+            Step(PhaseType.OBSERVE, 60000, "Feel the touch of the air at the nostrils and the upper lip"),
+            Step(PhaseType.OBSERVE, 60000, "If the mind has wandered, gently come back to the breath"),
+            Step(PhaseType.OBSERVE, 60000, "Long breath or short breath — simply know it as it is"),
+            Step(PhaseType.OBSERVE, 60000, null)
+        ),
+        patternLabel = "Natural breath · no counting — just observe"
     ),
     Technique(
         id = "nadi",
         name = "Nadi Shodhana",
         origin = "Yoga · alternate-nostril breathing",
-        summary = "Alternate nostrils to balance the two sides of the body and calm the mind.",
+        summary = "Use Vishnu mudra: your right thumb closes the right nostril, your ring finger closes the left. One round is in through the left, out through the right, in through the right, out through the left. Beginners practise with no breath holds — the exhale is simply a little longer than the inhale. (The classical holding ratio is advanced, teacher-led practice.)",
         steps = listOf(
             Step(PhaseType.INHALE, 4000, "Inhale through the left nostril"),
-            Step(PhaseType.HOLD_FULL, 4000),
-            Step(PhaseType.EXHALE, 4000, "Exhale through the right nostril"),
+            Step(PhaseType.EXHALE, 6000, "Exhale through the right nostril"),
             Step(PhaseType.INHALE, 4000, "Inhale through the right nostril"),
-            Step(PhaseType.HOLD_FULL, 4000),
-            Step(PhaseType.EXHALE, 4000, "Exhale through the left nostril")
+            Step(PhaseType.EXHALE, 6000, "Exhale through the left nostril")
         )
     ),
     Technique(
         id = "bhramari",
         name = "Bhramari (bee breath)",
         origin = "Yoga · humming breath",
-        summary = "Inhale, then hum softly on the exhale. The vibration soothes and helps you unwind.",
+        summary = "Inhale slowly through both nostrils, then hum on the exhale with lips closed and teeth slightly apart — a steady, low hum like a bee, for the whole exhale. If you like, close your ears by pressing the small flap (tragus) gently inward with your index fingers. Afterwards, sit quietly for a minute and notice the stillness.",
         steps = listOf(
-            Step(PhaseType.INHALE, 4000),
-            Step(PhaseType.HUM, 8000, "Hum like a bee")
-        )
+            Step(PhaseType.INHALE, 5000, "Breathe in slowly through both nostrils"),
+            Step(PhaseType.HUM, 10000, "Hum like a bee — steady and low")
+        ),
+        cycles = 7
     ),
     Technique(
         id = "ujjayi",
         name = "Ujjayi (ocean breath)",
         origin = "Yoga · used in Vinyasa practice",
-        summary = "A slight constriction at the back of the throat makes a soft ocean sound. Steady and grounding.",
+        summary = "Mouth closed, all breathing through the nose. A slight constriction at the back of the throat makes a soft ocean sound on both the inhale and the exhale, kept equal in length. Steady and grounding.",
         steps = listOf(
             Step(PhaseType.INHALE, 5000, "Inhale with a soft ocean sound"),
             Step(PhaseType.EXHALE, 5000, "Exhale with the same soft sound")
@@ -168,11 +180,22 @@ val allTechniques = listOf(
         id = "kapalabhati",
         name = "Kapalabhati (skull shining)",
         origin = "Yoga · energising breath",
-        summary = "Short, sharp exhales with passive inhales. Energises and clears the head.",
-        steps = listOf(
-            Step(PhaseType.EXHALE, 800, cue = null),
-            Step(PhaseType.INHALE, 800, cue = null)
-        ),
-        caution = "Do not practise if you are pregnant or have high blood pressure, heart disease, or epilepsy. Stop if you feel dizzy."
+        summary = "Sit tall, on an empty stomach. Each stroke is a short, sharp exhale driven by the belly snapping in — the inhale is passive, the belly simply releases and the air falls back in. One stroke per second, in rounds of 30, with slow breaths between rounds. Only the belly moves; chest, shoulders and face stay still.",
+        // One round: a settling inhale, 30 strokes at ~1/second
+        // (out 0.4s, passive in 0.6s), then 3 slow recovery breaths.
+        steps = buildList {
+            add(Step(PhaseType.INHALE, 2500, "Take a slow, deep breath in"))
+            repeat(30) {
+                add(Step(PhaseType.EXHALE, 400, cue = null))
+                add(Step(PhaseType.INHALE, 600, cue = null))
+            }
+            repeat(3) { i ->
+                add(Step(PhaseType.INHALE, 4000, if (i == 0) "Round complete — breathe slowly" else null))
+                add(Step(PhaseType.EXHALE, 6000, cue = null))
+            }
+        },
+        cycles = 3,
+        patternLabel = "30 strokes · slow breaths · × 3 rounds",
+        caution = "Do not practise if you are pregnant or have high blood pressure, heart disease, a hernia, epilepsy, glaucoma, or recent abdominal or chest surgery. Practise on an empty stomach and stop if you feel dizzy."
     )
 )
