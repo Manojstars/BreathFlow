@@ -103,16 +103,6 @@ private fun lobePath(
     return path
 }
 
-/**
- * The breathing stage, styled after short guided-breathwork reels:
- * a glowing trace of the technique's real pattern across the top (steps up on
- * inhales and sips, flat on holds, one long slide down on the exhale) with a
- * travelling light, over lungs drawn as an outline that fills with light to
- * the current breath level, on a starry near-black sky.
- *
- * Title, pattern subtitle and the synced instruction line are drawn by the
- * caller as overlays, so this canvas stays purely graphical.
- */
 @Composable
 fun LungsAnimation(
     technique: Technique,
