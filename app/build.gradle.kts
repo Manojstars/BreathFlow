@@ -12,13 +12,34 @@ android {
         applicationId = "com.breathflow.app"
         minSdk = 24
         targetSdk = 35
-        versionCode = 3
-        versionName = "1.2"
+        versionCode = 4
+        versionName = "1.3"
+    }
+
+    // Release signing uses ONE stable key (see RELEASE_SIGNING.md).
+    // Until v1.2 every Actions run signed with a fresh debug key, so each
+    // new build refused to install over the old one ("App not installed").
+    // The keystore itself lives only as a GitHub Actions secret — never in
+    // this repo. Locally these env vars are unset, so a local build simply
+    // builds unsigned release (no signing config applied).
+    signingConfigs {
+        create("release") {
+            val ksFile = System.getenv("KEYSTORE_FILE")
+            if (ksFile != null) {
+                storeFile = file(ksFile)
+                storePassword = System.getenv("KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("KEY_ALIAS")
+                keyPassword = System.getenv("KEY_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
+            if (System.getenv("KEYSTORE_FILE") != null) {
+                signingConfig = signingConfigs.getByName("release")
+            }
         }
     }
 
