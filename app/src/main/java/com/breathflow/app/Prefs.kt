@@ -1,1 +1,105 @@
-cGFja2FnZSBjb20uYnJlYXRoZmxvdy5hcHAKCmltcG9ydCBhbmRyb2lkLmNvbnRlbnQuQ29udGV4dAppbXBvcnQgamF2YS51dGlsLlRpbWVab25lCgovKiogT25lIGZpbmlzaGVkIHByYWN0aWNlLCBrZXB0IG9uLWRldmljZSBvbmx5LiBOb3RoaW5nIGV2ZXIgbGVhdmVzIHRoZSBwaG9uZS4gKi8KZGF0YSBjbGFzcyBTZXNzaW9uUmVjb3JkKAogICAgdmFsIGVwb2NoRGF5OiBMb25nLAogICAgdmFsIHRlY2huaXF1ZUlkOiBTdHJpbmcsCiAgICB2YWwgc2Vjb25kczogSW50LAogICAgdmFsIHJvdW5kczogSW50CikKCi8qKiBSZW1lbWJlcnMgdGhlIHVzZXIncyBzZXR0aW5ncywgc3RyZWFrIGFuZCBzZXNzaW9uIGhpc3RvcnkgYmV0d2VlbiBsYXVuY2hlcy4gKi8KY2xhc3MgUHJlZnMoY29udGV4dDogQ29udGV4dCkgewoKICAgIHByaXZhdGUgdmFsIHNwID0gY29udGV4dC5nZXRTaGFyZWRQcmVmZXJlbmNlcygiYnJlYXRoZmxvdyIsIENvbnRleHQuTU9ERV9QUklWQVRFKQoKICAgIHZhciBsYXN0VGVjaG5pcXVlSWQ6IFN0cmluZz8KICAgICAgICBnZXQoKSA9IHNwLmdldFN0cmluZygibGFzdF90ZWNobmlxdWUiLCBudWxsKQogICAgICAgIHNldCh2YWx1ZSkgeyBzcC5lZGl0KCkucHV0U3RyaW5nKCJsYXN0X3RlY2huaXF1ZSIsIHZhbHVlKS5hcHBseSgpIH0KCiAgICB2YXIgcGFjZTogUGFjZQogICAgICAgIGdldCgpID0gUGFjZS5lbnRyaWVzLmdldE9yRWxzZShzcC5nZXRJbnQoInBhY2UiLCAxKSkgeyBQYWNlLk5PUk1BTCB9CiAgICAgICAgc2V0KHZhbHVlKSB7IHNwLmVkaXQoKS5wdXRJbnQoInBhY2UiLCB2YWx1ZS5vcmRpbmFsKS5hcHBseSgpIH0KCiAgICAvKiogU2Vzc2lvbiBsZW5ndGggaW4gbWludXRlcy4gMCBtZWFucyBvcGVuLWVuZGVkLiAqLwogICAgdmFyIGxlbmd0aE1pbnV0ZXM6IEludAogICAgICAgIGdldCgpID0gc3AuZ2V0SW50KCJsZW5ndGgiLCAwKQogICAgICAgIHNldCh2YWx1ZSkgeyBzcC5lZGl0KCkucHV0SW50KCJsZW5ndGgiLCB2YWx1ZSkuYXBwbHkoKSB9CgogICAgdmFyIHZvaWNlT246IEJvb2xlYW4KICAgICAgICBnZXQoKSA9IHNwLmdldEJvb2xlYW4oInZvaWNlIiwgdHJ1ZSkKICAgICAgICBzZXQodmFsdWUpIHsgc3AuZWRpdCgpLnB1dEJvb2xlYW4oInZvaWNlIiwgdmFsdWUpLmFwcGx5KCkgfQoKICAgIHZhciBzb3VuZE9uOiBCb29sZWFuCiAgICAgICAgZ2V0KCkgPSBzcC5nZXRCb29sZWFuKCJzb3VuZCIsIHRydWUpCiAgICAgICAgc2V0KHZhbHVlKSB7IHNwLmVkaXQoKS5wdXRCb29sZWFuKCJzb3VuZCIsIHZhbHVlKS5hcHBseSgpIH0KCiAgICB2YXIgaGFwdGljc09uOiBCb29sZWFuCiAgICAgICAgZ2V0KCkgPSBzcC5nZXRCb29sZWFuKCJoYXB0aWNzIiwgdHJ1ZSkKICAgICAgICBzZXQodmFsdWUpIHsgc3AuZWRpdCgpLnB1dEJvb2xlYW4oImhhcHRpY3MiLCB2YWx1ZSkuYXBwbHkoKSB9CgogICAgLy8gLS0tLSBTdHJlYWtzICYgaGlzdG9yeSAobGlnaHQsIG9uLWRldmljZSkgLS0tLQoKICAgIGZ1biByZWNvcmRTZXNzaW9uKHRlY2huaXF1ZUlkOiBTdHJpbmcsIHNlY29uZHM6IEludCwgcm91bmRzOiBJbnQpIHsKICAgICAgICBpZiAoc2Vjb25kcyA8IDIwKSByZXR1cm4gIC8vIGEgdGFwIGluIGFuZCBvdXQgaXMgbm90IGEgcHJhY3RpY2UKICAgICAgICB2YWwgZW50cnkgPSAiJHt0b2RheUVwb2NoRGF5KCl9fCR0ZWNobmlxdWVJZHwkc2Vjb25kc3wkcm91bmRzIgogICAgICAgIHZhbCBleGlzdGluZyA9IHNwLmdldFN0cmluZyhLRVlfSElTVE9SWSwgIiIpID86ICIiCiAgICAgICAgdmFsIGpvaW5lZCA9IGlmIChleGlzdGluZy5pc0VtcHR5KCkpIGVudHJ5IGVsc2UgIiRleGlzdGluZzskZW50cnkiCiAgICAgICAgLy8gS2VlcCB0aGUgbW9zdCByZWNlbnQgNDAwIHNlc3Npb25zIOKAlCB5ZWFycyBvZiBkYWlseSBwcmFjdGljZS4KICAgICAgICB2YWwgdHJpbW1lZCA9IGpvaW5lZC5zcGxpdCgiOyIpLnRha2VMYXN0KDQwMCkuam9pblRvU3RyaW5nKCI7IikKICAgICAgICBzcC5lZGl0KCkucHV0U3RyaW5nKEtFWV9ISVNUT1JZLCB0cmltbWVkKS5hcHBseSgpCiAgICB9CgogICAgZnVuIGhpc3RvcnkoKTogTGlzdDxTZXNzaW9uUmVjb3JkPiB7CiAgICAgICAgdmFsIHJhdyA9IHNwLmdldFN0cmluZyhLRVlfSElTVE9SWSwgIiIpID86ICIiCiAgICAgICAgaWYgKHJhdy5pc0VtcHR5KCkpIHJldHVybiBlbXB0eUxpc3QoKQogICAgICAgIHJldHVybiByYXcuc3BsaXQoIjsiKS5tYXBOb3ROdWxsIHsgcGFydCAtPgogICAgICAgICAgICB2YWwgZiA9IHBhcnQuc3BsaXQoInwiKQogICAgICAgICAgICBpZiAoZi5zaXplICE9IDQpIG51bGwKICAgICAgICAgICAgZWxzZSBTZXNzaW9uUmVjb3JkKAogICAgICAgICAgICAgICAgZXBvY2hEYXkgPSBmWzBdLnRvTG9uZ09yTnVsbCgpID86IHJldHVybkBtYXBOb3ROdWxsIG51bGwsCiAgICAgICAgICAgICAgICB0ZWNobmlxdWVJZCA9IGZbMV0sCiAgICAgICAgICAgICAgICBzZWNvbmRzID0gZlsyXS50b0ludE9yTnVsbCgpID86IDAsCiAgICAgICAgICAgICAgICByb3VuZHMgPSBmWzNdLnRvSW50T3JOdWxsKCkgPzogMAogICAgICAgICAgICApCiAgICAgICAgfS5yZXZlcnNlZCgpICAvLyBuZXdlc3QgZmlyc3QKICAgIH0KCiAgICAvKiogQ29uc2VjdXRpdmUgZGF5cyBwcmFjdGlzZWQsIGNvdW50aW5nIHRvZGF5IChvciB5ZXN0ZXJkYXkgaWYgdG9kYXkgaXMgc3RpbGwgdG8gY29tZSkuICovCiAgICBmdW4gc3RyZWFrRGF5cygpOiBJbnQgewogICAgICAgIHZhbCBkYXlzID0gaGlzdG9yeSgpLm1hcCB7IGl0LmVwb2NoRGF5IH0udG9TZXQoKQogICAgICAgIGlmIChkYXlzLmlzRW1wdHkoKSkgcmV0dXJuIDAKICAgICAgICB2YXIgZGF5ID0gdG9kYXlFcG9jaERheSgpCiAgICAgICAgaWYgKGRheSAhaW4gZGF5cykgewogICAgICAgICAgICBkYXkgLT0gMSAgLy8gdG9kYXkgbm90IHByYWN0aXNlZCB5ZXQg4oCUIHRoZSBzdHJlYWsgaXMgYWxpdmUgdW50aWwgbWlkbmlnaHQKICAgICAgICAgICAgaWYgKGRheSAhaW4gZGF5cykgcmV0dXJuIDAKICAgICAgICB9CiAgICAgICAgdmFyIHN0cmVhayA9IDAKICAgICAgICB3aGlsZSAoZGF5IGluIGRheXMpIHsKICAgICAgICAgICAgc3RyZWFrKysKICAgICAgICAgICAgZGF5LS0KICAgICAgICB9CiAgICAgICAgcmV0dXJuIHN0cmVhawogICAgfQoKICAgIGZ1biBwcmFjdGlzZWRUb2RheSgpOiBCb29sZWFuID0KICAgICAgICBoaXN0b3J5KCkuYW55IHsgaXQuZXBvY2hEYXkgPT0gdG9kYXlFcG9jaERheSgpIH0KCiAgICBmdW4gdG90YWxTZXNzaW9ucygpOiBJbnQgPSBoaXN0b3J5KCkuc2l6ZQoKICAgIGZ1biB0b3RhbE1pbnV0ZXMoKTogSW50ID0gaGlzdG9yeSgpLnN1bU9mIHsgaXQuc2Vjb25kcyB9IC8gNjAKCiAgICBwcml2YXRlIGNvbXBhbmlvbiBvYmplY3QgewogICAgICAgIGNvbnN0IHZhbCBLRVlfSElTVE9SWSA9ICJoaXN0b3J5X3YxIgoKICAgICAgICAvKiogRGF5cyBzaW5jZSB0aGUgZXBvY2ggZm9yICp0b2RheSBpbiB0aGUgcGhvbmUncyBvd24gdGltZXpvbmUqLiAqLwogICAgICAgIGZ1biB0b2RheUVwb2NoRGF5KCk6IExvbmcgewogICAgICAgICAgICB2YWwgbm93ID0gU3lzdGVtLmN1cnJlbnRUaW1lTWlsbGlzKCkKICAgICAgICAgICAgdmFsIG9mZnNldCA9IFRpbWVab25lLmdldERlZmF1bHQoKS5nZXRPZmZzZXQobm93KQogICAgICAgICAgICByZXR1cm4gTWF0aC5mbG9vckRpdihub3cgKyBvZmZzZXQsIDg2XzQwMF8wMDBMKQogICAgICAgIH0KICAgIH0KfQo=
+package com.breathflow.app
+
+import android.content.Context
+import java.util.TimeZone
+
+/** One finished practice, kept on-device only. Nothing ever leaves the phone. */
+data class SessionRecord(
+    val epochDay: Long,
+    val techniqueId: String,
+    val seconds: Int,
+    val rounds: Int
+)
+
+/** Remembers the user's settings, streak and session history between launches. */
+class Prefs(context: Context) {
+
+    private val sp = context.getSharedPreferences("breathflow", Context.MODE_PRIVATE)
+
+    var lastTechniqueId: String?
+        get() = sp.getString("last_technique", null)
+        set(value) { sp.edit().putString("last_technique", value).apply() }
+
+    var pace: Pace
+        get() = Pace.entries.getOrElse(sp.getInt("pace", 1)) { Pace.NORMAL }
+        set(value) { sp.edit().putInt("pace", value.ordinal).apply() }
+
+    /** Session length in minutes. 0 means open-ended. */
+    var lengthMinutes: Int
+        get() = sp.getInt("length", 0)
+        set(value) { sp.edit().putInt("length", value).apply() }
+
+    var voiceOn: Boolean
+        get() = sp.getBoolean("voice", true)
+        set(value) { sp.edit().putBoolean("voice", value).apply() }
+
+    var soundOn: Boolean
+        get() = sp.getBoolean("sound", true)
+        set(value) { sp.edit().putBoolean("sound", value).apply() }
+
+    var hapticsOn: Boolean
+        get() = sp.getBoolean("haptics", true)
+        set(value) { sp.edit().putBoolean("haptics", value).apply() }
+
+    // ---- Streaks & history (light, on-device) ----
+
+    fun recordSession(techniqueId: String, seconds: Int, rounds: Int) {
+        if (seconds < 20) return  // a tap in and out is not a practice
+        val entry = "${todayEpochDay()}|$techniqueId|$seconds|$rounds"
+        val existing = sp.getString(KEY_HISTORY, "") ?: ""
+        val joined = if (existing.isEmpty()) entry else "$existing;$entry"
+        // Keep the most recent 400 sessions — years of daily practice.
+        val trimmed = joined.split(";").takeLast(400).joinToString(";")
+        sp.edit().putString(KEY_HISTORY, trimmed).apply()
+    }
+
+    fun history(): List<SessionRecord> {
+        val raw = sp.getString(KEY_HISTORY, "") ?: ""
+        if (raw.isEmpty()) return emptyList()
+        return raw.split(";").mapNotNull { part ->
+            val f = part.split("|")
+            if (f.size != 4) null
+            else SessionRecord(
+                epochDay = f[0].toLongOrNull() ?: return@mapNotNull null,
+                techniqueId = f[1],
+                seconds = f[2].toIntOrNull() ?: 0,
+                rounds = f[3].toIntOrNull() ?: 0
+            )
+        }.reversed()  // newest first
+    }
+
+    /** Consecutive days practised, counting today (or yesterday if today is still to come). */
+    fun streakDays(): Int {
+        val days = history().map { it.epochDay }.toSet()
+        if (days.isEmpty()) return 0
+        var day = todayEpochDay()
+        if (day !in days) {
+            day -= 1  // today not practised yet — the streak is alive until midnight
+            if (day !in days) return 0
+        }
+        var streak = 0
+        while (day in days) {
+            streak++
+            day--
+        }
+        return streak
+    }
+
+    fun practisedToday(): Boolean =
+        history().any { it.epochDay == todayEpochDay() }
+
+    fun totalSessions(): Int = history().size
+
+    fun totalMinutes(): Int = history().sumOf { it.seconds } / 60
+
+    private companion object {
+        const val KEY_HISTORY = "history_v1"
+
+        /** Days since the epoch for *today in the phone's own timezone*. */
+        fun todayEpochDay(): Long {
+            val now = System.currentTimeMillis()
+            val offset = TimeZone.getDefault().getOffset(now)
+            return Math.floorDiv(now + offset, 86_400_000L)
+        }
+    }
+}
