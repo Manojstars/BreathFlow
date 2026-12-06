@@ -1,1 +1,44 @@
-cGFja2FnZSBjb20uYnJlYXRoZmxvdy5hcHAudWkKCmltcG9ydCBhbmRyb2lkeC5jb21wb3NlLm1hdGVyaWFsMy5NYXRlcmlhbFRoZW1lCmltcG9ydCBhbmRyb2lkeC5jb21wb3NlLm1hdGVyaWFsMy5UeXBvZ3JhcGh5CmltcG9ydCBhbmRyb2lkeC5jb21wb3NlLm1hdGVyaWFsMy5kYXJrQ29sb3JTY2hlbWUKaW1wb3J0IGFuZHJvaWR4LmNvbXBvc2UucnVudGltZS5Db21wb3NhYmxlCmltcG9ydCBhbmRyb2lkeC5jb21wb3NlLnVpLmdyYXBoaWNzLkNvbG9yCmltcG9ydCBhbmRyb2lkeC5jb21wb3NlLnVpLnRleHQuVGV4dFN0eWxlCmltcG9ydCBhbmRyb2lkeC5jb21wb3NlLnVpLnRleHQuZm9udC5Gb250V2VpZ2h0CmltcG9ydCBhbmRyb2lkeC5jb21wb3NlLnVpLnVuaXQuc3AKCnByaXZhdGUgdmFsIEJyZWF0aENvbG9ycyA9IGRhcmtDb2xvclNjaGVtZSgKICAgIHByaW1hcnkgPSBDb2xvcigweEZGRjVCNTQ0KSwgICAgICAvLyB3YXJtIGdvbGQKICAgIG9uUHJpbWFyeSA9IENvbG9yKDB4RkYyNDFBM0UpLAogICAgc2Vjb25kYXJ5ID0gQ29sb3IoMHhGRkM5QTBGNSksICAgIC8vIGxhdmVuZGVyCiAgICBiYWNrZ3JvdW5kID0gQ29sb3IoMHhGRjA3MDYwRiksICAgLy8gbmlnaHQgc2t5CiAgICBvbkJhY2tncm91bmQgPSBDb2xvcigweEZGRjRGMUZGKSwKICAgIHN1cmZhY2UgPSBDb2xvcigweEZGMTcxMjM4KSwKICAgIG9uU3VyZmFjZSA9IENvbG9yKDB4RkZGNEYxRkYpLAogICAgb25TdXJmYWNlVmFyaWFudCA9IENvbG9yKDB4RkZDN0MxRTgpCikKCi8vIERpc3BsYXkgdHlwZSBydW5zIGxpZ2h0IGFuZCBsYXJnZSDigJQgdGhlIHBoYXNlIHdvcmQgYW5kIHRoZSBjbG9zaW5nCi8vICJOYW1hc3RlIiBhcmUgc2V0IGxpa2UgcG9zdGVycywgbm90IGxpa2UgVUkgbGFiZWxzLgpwcml2YXRlIHZhbCBCcmVhdGhUeXBvZ3JhcGh5ID0gVHlwb2dyYXBoeSgKICAgIGRpc3BsYXlMYXJnZSA9IFRleHRTdHlsZShmb250V2VpZ2h0ID0gRm9udFdlaWdodC5MaWdodCwgZm9udFNpemUgPSA1Mi5zcCwgbGluZUhlaWdodCA9IDU4LnNwKSwKICAgIGRpc3BsYXlNZWRpdW0gPSBUZXh0U3R5bGUoZm9udFdlaWdodCA9IEZvbnRXZWlnaHQuTGlnaHQsIGZvbnRTaXplID0gNDIuc3AsIGxpbmVIZWlnaHQgPSA0OC5zcCksCiAgICBkaXNwbGF5U21hbGwgPSBUZXh0U3R5bGUoZm9udFdlaWdodCA9IEZvbnRXZWlnaHQuTGlnaHQsIGZvbnRTaXplID0gMzQuc3AsIGxpbmVIZWlnaHQgPSA0MC5zcCksCiAgICBoZWFkbGluZUxhcmdlID0gVGV4dFN0eWxlKGZvbnRXZWlnaHQgPSBGb250V2VpZ2h0LlNlbWlCb2xkLCBmb250U2l6ZSA9IDMwLnNwLCBsaW5lSGVpZ2h0ID0gMzYuc3ApLAogICAgaGVhZGxpbmVNZWRpdW0gPSBUZXh0U3R5bGUoZm9udFdlaWdodCA9IEZvbnRXZWlnaHQuU2VtaUJvbGQsIGZvbnRTaXplID0gMjYuc3AsIGxpbmVIZWlnaHQgPSAzMi5zcCksCiAgICBoZWFkbGluZVNtYWxsID0gVGV4dFN0eWxlKGZvbnRXZWlnaHQgPSBGb250V2VpZ2h0LlNlbWlCb2xkLCBmb250U2l6ZSA9IDIyLnNwLCBsaW5lSGVpZ2h0ID0gMjguc3ApLAogICAgdGl0bGVMYXJnZSA9IFRleHRTdHlsZShmb250V2VpZ2h0ID0gRm9udFdlaWdodC5TZW1pQm9sZCwgZm9udFNpemUgPSAyMC5zcCwgbGluZUhlaWdodCA9IDI2LnNwKSwKICAgIHRpdGxlTWVkaXVtID0gVGV4dFN0eWxlKGZvbnRXZWlnaHQgPSBGb250V2VpZ2h0LlNlbWlCb2xkLCBmb250U2l6ZSA9IDE3LnNwLCBsaW5lSGVpZ2h0ID0gMjIuc3ApLAogICAgYm9keUxhcmdlID0gVGV4dFN0eWxlKGZvbnRXZWlnaHQgPSBGb250V2VpZ2h0Lk5vcm1hbCwgZm9udFNpemUgPSAxNi5zcCwgbGluZUhlaWdodCA9IDIzLnNwKSwKICAgIGJvZHlNZWRpdW0gPSBUZXh0U3R5bGUoZm9udFdlaWdodCA9IEZvbnRXZWlnaHQuTm9ybWFsLCBmb250U2l6ZSA9IDE0LjUuc3AsIGxpbmVIZWlnaHQgPSAyMS5zcCksCiAgICBib2R5U21hbGwgPSBUZXh0U3R5bGUoZm9udFdlaWdodCA9IEZvbnRXZWlnaHQuTm9ybWFsLCBmb250U2l6ZSA9IDEyLjUuc3AsIGxpbmVIZWlnaHQgPSAxNy5zcCksCiAgICBsYWJlbExhcmdlID0gVGV4dFN0eWxlKGZvbnRXZWlnaHQgPSBGb250V2VpZ2h0LlNlbWlCb2xkLCBmb250U2l6ZSA9IDEzLnNwLCBsaW5lSGVpZ2h0ID0gMTYuc3AsIGxldHRlclNwYWNpbmcgPSAxLjYuc3ApLAogICAgbGFiZWxNZWRpdW0gPSBUZXh0U3R5bGUoZm9udFdlaWdodCA9IEZvbnRXZWlnaHQuTWVkaXVtLCBmb250U2l6ZSA9IDEyLnNwLCBsaW5lSGVpZ2h0ID0gMTUuc3AsIGxldHRlclNwYWNpbmcgPSAwLjYuc3ApCikKCkBDb21wb3NhYmxlCmZ1biBCcmVhdGhGbG93VGhlbWUoY29udGVudDogQENvbXBvc2FibGUgKCkgLT4gVW5pdCkgewogICAgTWF0ZXJpYWxUaGVtZShjb2xvclNjaGVtZSA9IEJyZWF0aENvbG9ycywgdHlwb2dyYXBoeSA9IEJyZWF0aFR5cG9ncmFwaHksIGNvbnRlbnQgPSBjb250ZW50KQp9Cg==
+package com.breathflow.app.ui
+
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Typography
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
+
+private val BreathColors = darkColorScheme(
+    primary = Color(0xFFF5B544),      // warm gold
+    onPrimary = Color(0xFF241A3E),
+    secondary = Color(0xFFC9A0F5),    // lavender
+    background = Color(0xFF07060F),   // night sky
+    onBackground = Color(0xFFF4F1FF),
+    surface = Color(0xFF171238),
+    onSurface = Color(0xFFF4F1FF),
+    onSurfaceVariant = Color(0xFFC7C1E8)
+)
+
+// Display type runs light and large — the phase word and the closing
+// "Namaste" are set like posters, not like UI labels.
+private val BreathTypography = Typography(
+    displayLarge = TextStyle(fontWeight = FontWeight.Light, fontSize = 52.sp, lineHeight = 58.sp),
+    displayMedium = TextStyle(fontWeight = FontWeight.Light, fontSize = 42.sp, lineHeight = 48.sp),
+    displaySmall = TextStyle(fontWeight = FontWeight.Light, fontSize = 34.sp, lineHeight = 40.sp),
+    headlineLarge = TextStyle(fontWeight = FontWeight.SemiBold, fontSize = 30.sp, lineHeight = 36.sp),
+    headlineMedium = TextStyle(fontWeight = FontWeight.SemiBold, fontSize = 26.sp, lineHeight = 32.sp),
+    headlineSmall = TextStyle(fontWeight = FontWeight.SemiBold, fontSize = 22.sp, lineHeight = 28.sp),
+    titleLarge = TextStyle(fontWeight = FontWeight.SemiBold, fontSize = 20.sp, lineHeight = 26.sp),
+    titleMedium = TextStyle(fontWeight = FontWeight.SemiBold, fontSize = 17.sp, lineHeight = 22.sp),
+    bodyLarge = TextStyle(fontWeight = FontWeight.Normal, fontSize = 16.sp, lineHeight = 23.sp),
+    bodyMedium = TextStyle(fontWeight = FontWeight.Normal, fontSize = 14.5.sp, lineHeight = 21.sp),
+    bodySmall = TextStyle(fontWeight = FontWeight.Normal, fontSize = 12.5.sp, lineHeight = 17.sp),
+    labelLarge = TextStyle(fontWeight = FontWeight.SemiBold, fontSize = 13.sp, lineHeight = 16.sp, letterSpacing = 1.6.sp),
+    labelMedium = TextStyle(fontWeight = FontWeight.Medium, fontSize = 12.sp, lineHeight = 15.sp, letterSpacing = 0.6.sp)
+)
+
+@Composable
+fun BreathFlowTheme(content: @Composable () -> Unit) {
+    MaterialTheme(colorScheme = BreathColors, typography = BreathTypography, content = content)
+}
