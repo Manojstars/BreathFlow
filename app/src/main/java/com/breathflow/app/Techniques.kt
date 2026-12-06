@@ -1,1 +1,201 @@
-cGFja2FnZSBjb20uYnJlYXRoZmxvdy5hcHAKCi8qKiBUaGUga2luZCBvZiBicmVhdGggcGhhc2UuIERyaXZlcyB0aGUgYW5pbWF0aW9uIGFuZCB0aGUgc3Bva2VuIGN1ZS4gKi8KZW51bSBjbGFzcyBQaGFzZVR5cGUodmFsIGxhYmVsOiBTdHJpbmcpIHsKICAgIElOSEFMRSgiQnJlYXRoZSBpbiIpLAogICAgSE9MRF9GVUxMKCJIb2xkIiksCiAgICBFWEhBTEUoIkJyZWF0aGUgb3V0IiksCiAgICBIT0xEX0VNUFRZKCJIb2xkIiksCiAgICBTSVAoIlNpcCBpbiIpLAogICAgT0JTRVJWRSgiT2JzZXJ2ZSIpLAogICAgSFVNKCJIdW0iKQp9CgovKioKICogT25lIHBoYXNlIGluIGEgY3ljbGUuIFtjdWVdIGlzIHNwb2tlbiBhdCB0aGUgc3RhcnQgb2YgdGhlIHBoYXNlLgogKiBQYXNzIGN1ZSA9IG51bGwgZm9yIHBoYXNlcyB0b28gZmFzdCB0byBzcGVhayAoZS5nLiBLYXBhbGFiaGF0aSBzdHJva2VzKS4KICovCmRhdGEgY2xhc3MgU3RlcCgKICAgIHZhbCB0eXBlOiBQaGFzZVR5cGUsCiAgICB2YWwgbWlsbGlzOiBMb25nLAogICAgdmFsIGN1ZTogU3RyaW5nPyA9IHR5cGUubGFiZWwKKQoKZGF0YSBjbGFzcyBUZWNobmlxdWUoCiAgICB2YWwgaWQ6IFN0cmluZywKICAgIHZhbCBuYW1lOiBTdHJpbmcsCiAgICB2YWwgb3JpZ2luOiBTdHJpbmcsCiAgICB2YWwgc3VtbWFyeTogU3RyaW5nLAogICAgdmFsIHN0ZXBzOiBMaXN0PFN0ZXA+LAogICAgdmFsIGN5Y2xlczogSW50ID0gMCwgICAgICAgICAgLy8gMCA9IHJ1biB1bnRpbCBzdG9wcGVkCiAgICB2YWwgY2F1dGlvbjogU3RyaW5nPyA9IG51bGwsCiAgICAvKiogT3ZlcnJpZGVzIHRoZSBhdXRvLWdlbmVyYXRlZCBwYXR0ZXJuIGxpbmUgd2hlbiBzdGVwcyBkb24ndCByZWFkIHdlbGwgYXMgYSBsaXN0IChBbmFwYW5hLCBLYXBhbGFiaGF0aSkuICovCiAgICB2YWwgcGF0dGVybkxhYmVsOiBTdHJpbmc/ID0gbnVsbAopCgovKioKICogVGltaW5ncyB2ZXJpZmllZCBhZ2FpbnN0IHN0YW5kYXJkIHByb3RvY29scyBvbiAyMDI2LTEyLTAxIOKAlAogKiBzZWUgVEVDSE5JUVVFUy1SRVNFQVJDSC5tZCBpbiB0aGUgcmVwbyBmb3IgdGhlIHNvdXJjZSBmb3IgZXZlcnkgcGF0dGVybi4KICovCnZhbCBhbGxUZWNobmlxdWVzID0gbGlzdE9mKAogICAgVGVjaG5pcXVlKAogICAgICAgIGlkID0gImJveCIsCiAgICAgICAgbmFtZSA9ICJCb3ggYnJlYXRoaW5nIiwKICAgICAgICBvcmlnaW4gPSAiV2VzdGVybiDCtyB1c2VkIGJ5IE5hdnkgU0VBTHMgYW5kIGNsaW5pY2lhbnMiLAogICAgICAgIHN1bW1hcnkgPSAiRm91ciBlcXVhbCBjb3VudHM6IGluLCBob2xkLCBvdXQsIGhvbGQg4oCUIGFsbCB0aHJvdWdoIHRoZSBub3NlLCBhZnRlciBvbmUgZnVsbCBleGhhbGUgdG8gZW1wdHkuIFN0ZWFkaWVzIGZvY3VzIGFuZCBjYWxtcyBzdHJlc3MgcXVpY2tseS4gQWJvdXQgZml2ZSBtaW51dGVzIGlzIGEgZnVsbCBwcmFjdGljZS4iLAogICAgICAgIHN0ZXBzID0gbGlzdE9mKAogICAgICAgICAgICBTdGVwKFBoYXNlVHlwZS5JTkhBTEUsIDQwMDAsICJCcmVhdGhlIGluIHRocm91Z2ggeW91ciBub3NlIiksCiAgICAgICAgICAgIFN0ZXAoUGhhc2VUeXBlLkhPTERfRlVMTCwgNDAwMCwgIkhvbGQg4oCUIGx1bmdzIGZ1bGwiKSwKICAgICAgICAgICAgU3RlcChQaGFzZVR5cGUuRVhIQUxFLCA0MDAwLCAiQnJlYXRoZSBvdXQgc2xvd2x5IiksCiAgICAgICAgICAgIFN0ZXAoUGhhc2VUeXBlLkhPTERfRU1QVFksIDQwMDAsICJIb2xkIOKAlCBsdW5ncyBlbXB0eSIpCiAgICAgICAgKQogICAgKSwKICAgIFRlY2huaXF1ZSgKICAgICAgICBpZCA9ICI0NzgiLAogICAgICAgIG5hbWUgPSAiNC03LTggcmVsYXhpbmcgYnJlYXRoIiwKICAgICAgICBvcmlnaW4gPSAiV2VzdGVybiDCtyBEci4gQW5kcmV3IFdlaWwiLAogICAgICAgIHN1bW1hcnkgPSAiS2VlcCB0aGUgdGlwIG9mIHlvdXIgdG9uZ3VlIGJlaGluZCB5b3VyIHVwcGVyIGZyb250IHRlZXRoIHRocm91Z2hvdXQuIEV4aGFsZSBjb21wbGV0ZWx5IHRocm91Z2ggeW91ciBtb3V0aCB3aXRoIGEgd2hvb3NoLCB0aGVuOiBpbmhhbGUgcXVpZXRseSB0aHJvdWdoIHRoZSBub3NlIDQsIGhvbGQgNywgd2hvb3NoIG91dCB0aHJvdWdoIHRoZSBtb3V0aCA4LiBUaGUgcmF0aW8gbWF0dGVycyBtb3JlIHRoYW4gdGhlIHNwZWVkLiBObyBtb3JlIHRoYW4gZm91ciBicmVhdGhzIGluIGEgc2Vzc2lvbiB3aGlsZSB5b3UgYXJlIHN0YXJ0aW5nIG91dC4iLAogICAgICAgIHN0ZXBzID0gbGlzdE9mKAogICAgICAgICAgICBTdGVwKFBoYXNlVHlwZS5JTkhBTEUsIDQwMDAsICJJbmhhbGUgcXVpZXRseSB0aHJvdWdoIHlvdXIgbm9zZSIpLAogICAgICAgICAgICBTdGVwKFBoYXNlVHlwZS5IT0xEX0ZVTEwsIDcwMDApLAogICAgICAgICAgICBTdGVwKFBoYXNlVHlwZS5FWEhBTEUsIDgwMDAsICJXaG9vc2ggb3V0IHRocm91Z2ggeW91ciBtb3V0aCIpCiAgICAgICAgKSwKICAgICAgICBjeWNsZXMgPSA0CiAgICApLAogICAgVGVjaG5pcXVlKAogICAgICAgIGlkID0gInNpZ2giLAogICAgICAgIG5hbWUgPSAiUGh5c2lvbG9naWNhbCBzaWdoIiwKICAgICAgICBvcmlnaW4gPSAiV2VzdGVybiDCtyBTdGFuZm9yZCByZXNlYXJjaCwgMjAyMyIsCiAgICAgICAgc3VtbWFyeSA9ICJPbmUgZnVsbCBpbmhhbGUgdGhyb3VnaCB0aGUgbm9zZSwgYSBzZWNvbmQgc2hvcnQgc2lwIG9uIHRvcCwgdGhlbiBvbmUgbG9uZyBzbG93IGV4aGFsZSB0aHJvdWdoIHRoZSBtb3V0aC4gT25lIHRvIHRocmVlIHNpZ2hzIGNhbG0geW91IGluIHRoZSBtb21lbnQ7IHJlcGVhdGVkIHN0ZWFkaWx5IGZvciBhYm91dCBmaXZlIG1pbnV0ZXMgaXQgYmVjb21lcyBjeWNsaWMgc2lnaGluZywgdGhlIHBhdHRlcm4gdGhhdCBiZWF0IG1pbmRmdWxuZXNzIGZvciBtb29kIGluIHRoZSBTdGFuZm9yZCB0cmlhbC4iLAogICAgICAgIHN0ZXBzID0gbGlzdE9mKAogICAgICAgICAgICBTdGVwKFBoYXNlVHlwZS5JTkhBTEUsIDIwMDAsICJCcmVhdGhlIGluIHRocm91Z2ggeW91ciBub3NlIiksCiAgICAgICAgICAgIFN0ZXAoUGhhc2VUeXBlLlNJUCwgMTAwMCwgIlRvcCB1cCDigJQgb25lIHNob3J0IGV4dHJhIHNpcCIpLAogICAgICAgICAgICBTdGVwKFBoYXNlVHlwZS5FWEhBTEUsIDcwMDAsICJMb25nLCBzbG93IGV4aGFsZSB0aHJvdWdoIHlvdXIgbW91dGgiKQogICAgICAgICkKICAgICksCiAgICBUZWNobmlxdWUoCiAgICAgICAgaWQgPSAic2lwIiwKICAgICAgICBuYW1lID0gIlNpcCBicmVhdGhpbmcgKGZvciBzbGVlcCkiLAogICAgICAgIG9yaWdpbiA9ICJXZXN0ZXJuIMK3IGJyZWF0aHdvcmsgZm9yIHNsZWVwIiwKICAgICAgICBzdW1tYXJ5ID0gIkEgc2xlZXAgdmFyaWFudCBvZiB0aGUgcGh5c2lvbG9naWNhbCBzaWdoOiB0aHJlZSBzaG9ydCBzaXBzIGluIHRocm91Z2ggdGhlIG5vc2UsIGZpbGxpbmcgdGhlIGx1bmdzIGEgbGl0dGxlIG1vcmUgZWFjaCB0aW1lLCB0aGVuIG9uZSBzbG93IGV4aGFsZSBmb3IgNi4gVGhlIGxvbmcgZXhoYWxlIGhlbHBzIHRoZSBtaW5kIHNsb3cgZG93biBiZWZvcmUgc2xlZXAuIiwKICAgICAgICBzdGVwcyA9IGxpc3RPZigKICAgICAgICAgICAgU3RlcChQaGFzZVR5cGUuU0lQLCAxMDAwLCAiU2lwIGluIiksCiAgICAgICAgICAgIFN0ZXAoUGhhc2VUeXBlLlNJUCwgMTAwMCwgIlNpcCBhZ2FpbiIpLAogICAgICAgICAgICBTdGVwKFBoYXNlVHlwZS5TSVAsIDEwMDAsICJPbmUgbW9yZSBzaXAiKSwKICAgICAgICAgICAgU3RlcChQaGFzZVR5cGUuRVhIQUxFLCA2MDAwLCAiU2xvd2x5IHJlbGVhc2UiKQogICAgICAgICksCiAgICAgICAgY3ljbGVzID0gNQogICAgKSwKICAgIFRlY2huaXF1ZSgKICAgICAgICBpZCA9ICJyZXNvbmFuY2UiLAogICAgICAgIG5hbWUgPSAiQ29oZXJlbnQgYnJlYXRoaW5nIiwKICAgICAgICBvcmlnaW4gPSAiV2VzdGVybiDCtyBoZWFydC1yYXRlIHZhcmlhYmlsaXR5IHJlc2VhcmNoIiwKICAgICAgICBzdW1tYXJ5ID0gIkFib3V0IDUuNSBicmVhdGhzIHBlciBtaW51dGUg4oCUIHRoZSBoZWFydCdzIHJlc29uYW5jZSBmcmVxdWVuY3kg4oCUIGV2ZW4gaW4gYW5kIG91dCwgbm8gaG9sZHMuIEJhbGFuY2VzIHRoZSBuZXJ2b3VzIHN5c3RlbS4iLAogICAgICAgIHN0ZXBzID0gbGlzdE9mKAogICAgICAgICAgICBTdGVwKFBoYXNlVHlwZS5JTkhBTEUsIDU1MDApLAogICAgICAgICAgICBTdGVwKFBoYXNlVHlwZS5FWEhBTEUsIDU1MDApCiAgICAgICAgKQogICAgKSwKICAgIFRlY2huaXF1ZSgKICAgICAgICBpZCA9ICJlcXVhbCIsCiAgICAgICAgbmFtZSA9ICJFcXVhbCBicmVhdGhpbmciLAogICAgICAgIG9yaWdpbiA9ICJZb2dhIMK3IFNhbWEgVnJpdHRpIiwKICAgICAgICBzdW1tYXJ5ID0gIlNhbWEgVnJpdHRpOiBicmVhdGhlIGluIGFuZCBvdXQgZm9yIGV4YWN0bHkgdGhlIHNhbWUgbGVuZ3RoLCBzbW9vdGhseSwgdGhyb3VnaCB0aGUgbm9zZS4gU2ltcGxlLCBnb29kIGZvciBiZWdpbm5lcnMuIiwKICAgICAgICBzdGVwcyA9IGxpc3RPZigKICAgICAgICAgICAgU3RlcChQaGFzZVR5cGUuSU5IQUxFLCA0MDAwKSwKICAgICAgICAgICAgU3RlcChQaGFzZVR5cGUuRVhIQUxFLCA0MDAwKQogICAgICAgICkKICAgICksCiAgICBUZWNobmlxdWUoCiAgICAgICAgaWQgPSAicHVyc2VkIiwKICAgICAgICBuYW1lID0gIlB1cnNlZC1saXAgYnJlYXRoaW5nIiwKICAgICAgICBvcmlnaW4gPSAiV2VzdGVybiDCtyB1c2VkIGluIENPUEQgYW5kIGJyZWF0aGxlc3NuZXNzIGNhcmUiLAogICAgICAgIHN1bW1hcnkgPSAiQnJlYXRoZSBpbiB0aHJvdWdoIHRoZSBub3NlIGZvciAyLCB0aGVuIG91dCBmb3IgYXQgbGVhc3QgdHdpY2UgYXMgbG9uZyB0aHJvdWdoIHB1cnNlZCBsaXBzLCBhcyBpZiBjb29saW5nIGhvdCBzb3VwLiBFYXNlcyBicmVhdGhsZXNzbmVzcy4iLAogICAgICAgIHN0ZXBzID0gbGlzdE9mKAogICAgICAgICAgICBTdGVwKFBoYXNlVHlwZS5JTkhBTEUsIDIwMDAsICJCcmVhdGhlIGluIHRocm91Z2ggeW91ciBub3NlIiksCiAgICAgICAgICAgIFN0ZXAoUGhhc2VUeXBlLkVYSEFMRSwgNDAwMCwgIk91dCBzbG93bHkgdGhyb3VnaCBwdXJzZWQgbGlwcyIpCiAgICAgICAgKQogICAgKSwKICAgIFRlY2huaXF1ZSgKICAgICAgICBpZCA9ICJiZWxseSIsCiAgICAgICAgbmFtZSA9ICJEaWFwaHJhZ21hdGljIGJlbGx5IGJyZWF0aGluZyIsCiAgICAgICAgb3JpZ2luID0gIldlc3Rlcm4gwrcgY29yZSBvZiBtb3N0IHJlbGF4YXRpb24gcHJvZ3JhbXMiLAogICAgICAgIHN1bW1hcnkgPSAiQnJlYXRoZSBkZWVwIGludG8gdGhlIGJlbGx5LCBub3QgdGhlIGNoZXN0IOKAlCByZXN0IG9uZSBoYW5kIG9uIHlvdXIgY2hlc3QgYW5kIG9uZSBvbiB5b3VyIGJlbGx5LCBhbmQgbGV0IG9ubHkgdGhlIGJlbGx5IGhhbmQgbW92ZSBtdWNoLiBMb25nZXIgZXhoYWxlcyB0aGFuIGluaGFsZXMuIiwKICAgICAgICBzdGVwcyA9IGxpc3RPZigKICAgICAgICAgICAgU3RlcChQaGFzZVR5cGUuSU5IQUxFLCA0MDAwLCAiQnJlYXRoZSBpbnRvIHlvdXIgYmVsbHkiKSwKICAgICAgICAgICAgU3RlcChQaGFzZVR5cGUuRVhIQUxFLCA2MDAwKQogICAgICAgICkKICAgICksCiAgICBUZWNobmlxdWUoCiAgICAgICAgaWQgPSAiYW5hcGFuYSIsCiAgICAgICAgbmFtZSA9ICJBbmFwYW5hIChWaXBhc3NhbmEpIiwKICAgICAgICBvcmlnaW4gPSAiVmlwYXNzYW5hIMK3IEJ1ZGRoaXN0LCBHb2Vua2EgdHJhZGl0aW9uIiwKICAgICAgICBzdW1tYXJ5ID0gIkRvIG5vdCBjb250cm9sIHRoZSBicmVhdGggYXQgYWxsIOKAlCBubyBjb3VudGluZywgbm8gZGVlcGVuaW5nLiBTaW1wbHkgcmVzdCB5b3VyIGF0dGVudGlvbiBvbiB0aGUgbmF0dXJhbCBicmVhdGggd2hlcmUgaXQgdG91Y2hlcyB0aGUgbm9zdHJpbHMgYW5kIHRoZSB1cHBlciBsaXAsIGFuZCB3aGVuIHRoZSBtaW5kIHdhbmRlcnMsIGdlbnRseSBicmluZyBpdCBiYWNrLiBUaGF0IHJldHVybmluZyBpcyB0aGUgcHJhY3RpY2UuIFNpdCBmb3IgdGVuIG1pbnV0ZXMgb3IgbW9yZTsgdXNlIHRoZSBMZW5ndGggc2V0dGluZyBhcyB5b3VyIHNpdHRpbmcgdGltZXIuIiwKICAgICAgICAvLyBPYnNlcnZhdGlvbiBpcyBub3QgYSBwYXR0ZXJuOiBmaXZlIHF1aWV0IG1pbnV0ZXMgb2Ygc2l0dGluZywgb25lCiAgICAgICAgLy8gZ2VudGxlIHNwb2tlbiByZW1pbmRlciBwZXIgbWludXRlLCB0aGVuIHNpbGVuY2UuIFRoZSBzZXNzaW9uIHJ1bnMKICAgICAgICAvLyB1bnRpbCB0aGUgY2hvc2VuIGxlbmd0aCBlbmRzIG9yIHlvdSBzdG9wIGl0LgogICAgICAgIHN0ZXBzID0gbGlzdE9mKAogICAgICAgICAgICBTdGVwKFBoYXNlVHlwZS5PQlNFUlZFLCA2MDAwMCwgIk5vdGljZSB0aGUgbmF0dXJhbCBicmVhdGggYXQgdGhlIG5vc3RyaWxzIOKAlCBkbyBub3QgY2hhbmdlIGl0IiksCiAgICAgICAgICAgIFN0ZXAoUGhhc2VUeXBlLk9CU0VSVkUsIDYwMDAwLCAiRmVlbCB0aGUgdG91Y2ggb2YgdGhlIGFpciBhdCB0aGUgbm9zdHJpbHMgYW5kIHRoZSB1cHBlciBsaXAiKSwKICAgICAgICAgICAgU3RlcChQaGFzZVR5cGUuT0JTRVJWRSwgNjAwMDAsICJJZiB0aGUgbWluZCBoYXMgd2FuZGVyZWQsIGdlbnRseSBjb21lIGJhY2sgdG8gdGhlIGJyZWF0aCIpLAogICAgICAgICAgICBTdGVwKFBoYXNlVHlwZS5PQlNFUlZFLCA2MDAwMCwgIkxvbmcgYnJlYXRoIG9yIHNob3J0IGJyZWF0aCDigJQgc2ltcGx5IGtub3cgaXQgYXMgaXQgaXMiKSwKICAgICAgICAgICAgU3RlcChQaGFzZVR5cGUuT0JTRVJWRSwgNjAwMDAsIG51bGwpCiAgICAgICAgKSwKICAgICAgICBwYXR0ZXJuTGFiZWwgPSAiTmF0dXJhbCBicmVhdGggwrcgbm8gY291bnRpbmcg4oCUIGp1c3Qgb2JzZXJ2ZSIKICAgICksCiAgICBUZWNobmlxdWUoCiAgICAgICAgaWQgPSAibmFkaSIsCiAgICAgICAgbmFtZSA9ICJOYWRpIFNob2RoYW5hIiwKICAgICAgICBvcmlnaW4gPSAiWW9nYSDCtyBhbHRlcm5hdGUtbm9zdHJpbCBicmVhdGhpbmciLAogICAgICAgIHN1bW1hcnkgPSAiVXNlIFZpc2hudSBtdWRyYTogeW91ciByaWdodCB0aHVtYiBjbG9zZXMgdGhlIHJpZ2h0IG5vc3RyaWwsIHlvdXIgcmluZyBmaW5nZXIgY2xvc2VzIHRoZSBsZWZ0LiBPbmUgcm91bmQgaXMgaW4gdGhyb3VnaCB0aGUgbGVmdCwgb3V0IHRocm91Z2ggdGhlIHJpZ2h0LCBpbiB0aHJvdWdoIHRoZSByaWdodCwgb3V0IHRocm91Z2ggdGhlIGxlZnQuIEJlZ2lubmVycyBwcmFjdGlzZSB3aXRoIG5vIGJyZWF0aCBob2xkcyDigJQgdGhlIGV4aGFsZSBpcyBzaW1wbHkgYSBsaXR0bGUgbG9uZ2VyIHRoYW4gdGhlIGluaGFsZS4gKFRoZSBjbGFzc2ljYWwgaG9sZGluZyByYXRpbyBpcyBhZHZhbmNlZCwgdGVhY2hlci1sZWQgcHJhY3RpY2UuKSIsCiAgICAgICAgc3RlcHMgPSBsaXN0T2YoCiAgICAgICAgICAgIFN0ZXAoUGhhc2VUeXBlLklOSEFMRSwgNDAwMCwgIkluaGFsZSB0aHJvdWdoIHRoZSBsZWZ0IG5vc3RyaWwiKSwKICAgICAgICAgICAgU3RlcChQaGFzZVR5cGUuRVhIQUxFLCA2MDAwLCAiRXhoYWxlIHRocm91Z2ggdGhlIHJpZ2h0IG5vc3RyaWwiKSwKICAgICAgICAgICAgU3RlcChQaGFzZVR5cGUuSU5IQUxFLCA0MDAwLCAiSW5oYWxlIHRocm91Z2ggdGhlIHJpZ2h0IG5vc3RyaWwiKSwKICAgICAgICAgICAgU3RlcChQaGFzZVR5cGUuRVhIQUxFLCA2MDAwLCAiRXhoYWxlIHRocm91Z2ggdGhlIGxlZnQgbm9zdHJpbCIpCiAgICAgICAgKQogICAgKSwKICAgIFRlY2huaXF1ZSgKICAgICAgICBpZCA9ICJiaHJhbWFyaSIsCiAgICAgICAgbmFtZSA9ICJCaHJhbWFyaSAoYmVlIGJyZWF0aCkiLAogICAgICAgIG9yaWdpbiA9ICJZb2dhIMK3IGh1bW1pbmcgYnJlYXRoIiwKICAgICAgICBzdW1tYXJ5ID0gIkluaGFsZSBzbG93bHkgdGhyb3VnaCBib3RoIG5vc3RyaWxzLCB0aGVuIGh1bSBvbiB0aGUgZXhoYWxlIHdpdGggbGlwcyBjbG9zZWQgYW5kIHRlZXRoIHNsaWdodGx5IGFwYXJ0IOKAlCBhIHN0ZWFkeSwgbG93IGh1bSBsaWtlIGEgYmVlLCBmb3IgdGhlIHdob2xlIGV4aGFsZS4gSWYgeW91IGxpa2UsIGNsb3NlIHlvdXIgZWFycyBieSBwcmVzc2luZyB0aGUgc21hbGwgZmxhcCAodHJhZ3VzKSBnZW50bHkgaW53YXJkIHdpdGggeW91ciBpbmRleCBmaW5nZXJzLiBBZnRlcndhcmRzLCBzaXQgcXVpZXRseSBmb3IgYSBtaW51dGUgYW5kIG5vdGljZSB0aGUgc3RpbGxuZXNzLiIsCiAgICAgICAgc3RlcHMgPSBsaXN0T2YoCiAgICAgICAgICAgIFN0ZXAoUGhhc2VUeXBlLklOSEFMRSwgNTAwMCwgIkJyZWF0aGUgaW4gc2xvd2x5IHRocm91Z2ggYm90aCBub3N0cmlscyIpLAogICAgICAgICAgICBTdGVwKFBoYXNlVHlwZS5IVU0sIDEwMDAwLCAiSHVtIGxpa2UgYSBiZWUg4oCUIHN0ZWFkeSBhbmQgbG93IikKICAgICAgICApLAogICAgICAgIGN5Y2xlcyA9IDcKICAgICksCiAgICBUZWNobmlxdWUoCiAgICAgICAgaWQgPSAidWpqYXlpIiwKICAgICAgICBuYW1lID0gIlVqamF5aSAob2NlYW4gYnJlYXRoKSIsCiAgICAgICAgb3JpZ2luID0gIllvZ2EgwrcgdXNlZCBpbiBWaW55YXNhIHByYWN0aWNlIiwKICAgICAgICBzdW1tYXJ5ID0gIk1vdXRoIGNsb3NlZCwgYWxsIGJyZWF0aGluZyB0aHJvdWdoIHRoZSBub3NlLiBBIHNsaWdodCBjb25zdHJpY3Rpb24gYXQgdGhlIGJhY2sgb2YgdGhlIHRocm9hdCBtYWtlcyBhIHNvZnQgb2NlYW4gc291bmQgb24gYm90aCB0aGUgaW5oYWxlIGFuZCB0aGUgZXhoYWxlLCBrZXB0IGVxdWFsIGluIGxlbmd0aC4gU3RlYWR5IGFuZCBncm91bmRpbmcuIiwKICAgICAgICBzdGVwcyA9IGxpc3RPZigKICAgICAgICAgICAgU3RlcChQaGFzZVR5cGUuSU5IQUxFLCA1MDAwLCAiSW5oYWxlIHdpdGggYSBzb2Z0IG9jZWFuIHNvdW5kIiksCiAgICAgICAgICAgIFN0ZXAoUGhhc2VUeXBlLkVYSEFMRSwgNTAwMCwgIkV4aGFsZSB3aXRoIHRoZSBzYW1lIHNvZnQgc291bmQiKQogICAgICAgICkKICAgICksCiAgICBUZWNobmlxdWUoCiAgICAgICAgaWQgPSAia2FwYWxhYmhhdGkiLAogICAgICAgIG5hbWUgPSAiS2FwYWxhYmhhdGkgKHNrdWxsIHNoaW5pbmcpIiwKICAgICAgICBvcmlnaW4gPSAiWW9nYSDCtyBlbmVyZ2lzaW5nIGJyZWF0aCIsCiAgICAgICAgc3VtbWFyeSA9ICJTaXQgdGFsbCwgb24gYW4gZW1wdHkgc3RvbWFjaC4gRWFjaCBzdHJva2UgaXMgYSBzaG9ydCwgc2hhcnAgZXhoYWxlIGRyaXZlbiBieSB0aGUgYmVsbHkgc25hcHBpbmcgaW4g4oCUIHRoZSBpbmhhbGUgaXMgcGFzc2l2ZSwgdGhlIGJlbGx5IHNpbXBseSByZWxlYXNlcyBhbmQgdGhlIGFpciBmYWxscyBiYWNrIGluLiBPbmUgc3Ryb2tlIHBlciBzZWNvbmQsIGluIHJvdW5kcyBvZiAzMCwgd2l0aCBzbG93IGJyZWF0aHMgYmV0d2VlbiByb3VuZHMuIE9ubHkgdGhlIGJlbGx5IG1vdmVzOyBjaGVzdCwgc2hvdWxkZXJzIGFuZCBmYWNlIHN0YXkgc3RpbGwuIiwKICAgICAgICAvLyBPbmUgcm91bmQ6IGEgc2V0dGxpbmcgaW5oYWxlLCAzMCBzdHJva2VzIGF0IH4xL3NlY29uZAogICAgICAgIC8vIChvdXQgMC40cywgcGFzc2l2ZSBpbiAwLjZzKSwgdGhlbiAzIHNsb3cgcmVjb3ZlcnkgYnJlYXRocy4KICAgICAgICBzdGVwcyA9IGJ1aWxkTGlzdCB7CiAgICAgICAgICAgIGFkZChTdGVwKFBoYXNlVHlwZS5JTkhBTEUsIDI1MDAsICJUYWtlIGEgc2xvdywgZGVlcCBicmVhdGggaW4iKSkKICAgICAgICAgICAgcmVwZWF0KDMwKSB7CiAgICAgICAgICAgICAgICBhZGQoU3RlcChQaGFzZVR5cGUuRVhIQUxFLCA0MDAsIGN1ZSA9IG51bGwpKQogICAgICAgICAgICAgICAgYWRkKFN0ZXAoUGhhc2VUeXBlLklOSEFMRSwgNjAwLCBjdWUgPSBudWxsKSkKICAgICAgICAgICAgfQogICAgICAgICAgICByZXBlYXQoMykgeyBpIC0+CiAgICAgICAgICAgICAgICBhZGQoU3RlcChQaGFzZVR5cGUuSU5IQUxFLCA0MDAwLCBpZiAoaSA9PSAwKSAiUm91bmQgY29tcGxldGUg4oCUIGJyZWF0aGUgc2xvd2x5IiBlbHNlIG51bGwpKQogICAgICAgICAgICAgICAgYWRkKFN0ZXAoUGhhc2VUeXBlLkVYSEFMRSwgNjAwMCwgY3VlID0gbnVsbCkpCiAgICAgICAgICAgIH0KICAgICAgICB9LAogICAgICAgIGN5Y2xlcyA9IDMsCiAgICAgICAgcGF0dGVybkxhYmVsID0gIjMwIHN0cm9rZXMgwrcgc2xvdyBicmVhdGhzIMK3IMOXIDMgcm91bmRzIiwKICAgICAgICBjYXV0aW9uID0gIkRvIG5vdCBwcmFjdGlzZSBpZiB5b3UgYXJlIHByZWduYW50IG9yIGhhdmUgaGlnaCBibG9vZCBwcmVzc3VyZSwgaGVhcnQgZGlzZWFzZSwgYSBoZXJuaWEsIGVwaWxlcHN5LCBnbGF1Y29tYSwgb3IgcmVjZW50IGFiZG9taW5hbCBvciBjaGVzdCBzdXJnZXJ5LiBQcmFjdGlzZSBvbiBhbiBlbXB0eSBzdG9tYWNoIGFuZCBzdG9wIGlmIHlvdSBmZWVsIGRpenp5LiIKICAgICkKKQo=
+package com.breathflow.app
+
+/** The kind of breath phase. Drives the animation and the spoken cue. */
+enum class PhaseType(val label: String) {
+    INHALE("Breathe in"),
+    HOLD_FULL("Hold"),
+    EXHALE("Breathe out"),
+    HOLD_EMPTY("Hold"),
+    SIP("Sip in"),
+    OBSERVE("Observe"),
+    HUM("Hum")
+}
+
+/**
+ * One phase in a cycle. [cue] is spoken at the start of the phase.
+ * Pass cue = null for phases too fast to speak (e.g. Kapalabhati strokes).
+ */
+data class Step(
+    val type: PhaseType,
+    val millis: Long,
+    val cue: String? = type.label
+)
+
+data class Technique(
+    val id: String,
+    val name: String,
+    val origin: String,
+    val summary: String,
+    val steps: List<Step>,
+    val cycles: Int = 0,          // 0 = run until stopped
+    val caution: String? = null,
+    /** Overrides the auto-generated pattern line when steps don't read well as a list (Anapana, Kapalabhati). */
+    val patternLabel: String? = null
+)
+
+/**
+ * Timings verified against standard protocols on 2026-12-01 —
+ * see TECHNIQUES-RESEARCH.md in the repo for the source for every pattern.
+ */
+val allTechniques = listOf(
+    Technique(
+        id = "box",
+        name = "Box breathing",
+        origin = "Western · used by Navy SEALs and clinicians",
+        summary = "Four equal counts: in, hold, out, hold — all through the nose, after one full exhale to empty. Steadies focus and calms stress quickly. About five minutes is a full practice.",
+        steps = listOf(
+            Step(PhaseType.INHALE, 4000, "Breathe in through your nose"),
+            Step(PhaseType.HOLD_FULL, 4000, "Hold — lungs full"),
+            Step(PhaseType.EXHALE, 4000, "Breathe out slowly"),
+            Step(PhaseType.HOLD_EMPTY, 4000, "Hold — lungs empty")
+        )
+    ),
+    Technique(
+        id = "478",
+        name = "4-7-8 relaxing breath",
+        origin = "Western · Dr. Andrew Weil",
+        summary = "Keep the tip of your tongue behind your upper front teeth throughout. Exhale completely through your mouth with a whoosh, then: inhale quietly through the nose 4, hold 7, whoosh out through the mouth 8. The ratio matters more than the speed. No more than four breaths in a session while you are starting out.",
+        steps = listOf(
+            Step(PhaseType.INHALE, 4000, "Inhale quietly through your nose"),
+            Step(PhaseType.HOLD_FULL, 7000),
+            Step(PhaseType.EXHALE, 8000, "Whoosh out through your mouth")
+        ),
+        cycles = 4
+    ),
+    Technique(
+        id = "sigh",
+        name = "Physiological sigh",
+        origin = "Western · Stanford research, 2023",
+        summary = "One full inhale through the nose, a second short sip on top, then one long slow exhale through the mouth. One to three sighs calm you in the moment; repeated steadily for about five minutes it becomes cyclic sighing, the pattern that beat mindfulness for mood in the Stanford trial.",
+        steps = listOf(
+            Step(PhaseType.INHALE, 2000, "Breathe in through your nose"),
+            Step(PhaseType.SIP, 1000, "Top up — one short extra sip"),
+            Step(PhaseType.EXHALE, 7000, "Long, slow exhale through your mouth")
+        )
+    ),
+    Technique(
+        id = "sip",
+        name = "Sip breathing (for sleep)",
+        origin = "Western · breathwork for sleep",
+        summary = "A sleep variant of the physiological sigh: three short sips in through the nose, filling the lungs a little more each time, then one slow exhale for 6. The long exhale helps the mind slow down before sleep.",
+        steps = listOf(
+            Step(PhaseType.SIP, 1000, "Sip in"),
+            Step(PhaseType.SIP, 1000, "Sip again"),
+            Step(PhaseType.SIP, 1000, "One more sip"),
+            Step(PhaseType.EXHALE, 6000, "Slowly release")
+        ),
+        cycles = 5
+    ),
+    Technique(
+        id = "resonance",
+        name = "Coherent breathing",
+        origin = "Western · heart-rate variability research",
+        summary = "About 5.5 breaths per minute — the heart's resonance frequency — even in and out, no holds. Balances the nervous system.",
+        steps = listOf(
+            Step(PhaseType.INHALE, 5500),
+            Step(PhaseType.EXHALE, 5500)
+        )
+    ),
+    Technique(
+        id = "equal",
+        name = "Equal breathing",
+        origin = "Yoga · Sama Vritti",
+        summary = "Sama Vritti: breathe in and out for exactly the same length, smoothly, through the nose. Simple, good for beginners.",
+        steps = listOf(
+            Step(PhaseType.INHALE, 4000),
+            Step(PhaseType.EXHALE, 4000)
+        )
+    ),
+    Technique(
+        id = "pursed",
+        name = "Pursed-lip breathing",
+        origin = "Western · used in COPD and breathlessness care",
+        summary = "Breathe in through the nose for 2, then out for at least twice as long through pursed lips, as if cooling hot soup. Eases breathlessness.",
+        steps = listOf(
+            Step(PhaseType.INHALE, 2000, "Breathe in through your nose"),
+            Step(PhaseType.EXHALE, 4000, "Out slowly through pursed lips")
+        )
+    ),
+    Technique(
+        id = "belly",
+        name = "Diaphragmatic belly breathing",
+        origin = "Western · core of most relaxation programs",
+        summary = "Breathe deep into the belly, not the chest — rest one hand on your chest and one on your belly, and let only the belly hand move much. Longer exhales than inhales.",
+        steps = listOf(
+            Step(PhaseType.INHALE, 4000, "Breathe into your belly"),
+            Step(PhaseType.EXHALE, 6000)
+        )
+    ),
+    Technique(
+        id = "anapana",
+        name = "Anapana (Vipassana)",
+        origin = "Vipassana · Buddhist, Goenka tradition",
+        summary = "Do not control the breath at all — no counting, no deepening. Simply rest your attention on the natural breath where it touches the nostrils and the upper lip, and when the mind wanders, gently bring it back. That returning is the practice. Sit for ten minutes or more; use the Length setting as your sitting timer.",
+        // Observation is not a pattern: five quiet minutes of sitting, one
+        // gentle spoken reminder per minute, then silence. The session runs
+        // until the chosen length ends or you stop it.
+        steps = listOf(
+            Step(PhaseType.OBSERVE, 60000, "Notice the natural breath at the nostrils — do not change it"),
+            Step(PhaseType.OBSERVE, 60000, "Feel the touch of the air at the nostrils and the upper lip"),
+            Step(PhaseType.OBSERVE, 60000, "If the mind has wandered, gently come back to the breath"),
+            Step(PhaseType.OBSERVE, 60000, "Long breath or short breath — simply know it as it is"),
+            Step(PhaseType.OBSERVE, 60000, null)
+        ),
+        patternLabel = "Natural breath · no counting — just observe"
+    ),
+    Technique(
+        id = "nadi",
+        name = "Nadi Shodhana",
+        origin = "Yoga · alternate-nostril breathing",
+        summary = "Use Vishnu mudra: your right thumb closes the right nostril, your ring finger closes the left. One round is in through the left, out through the right, in through the right, out through the left. Beginners practise with no breath holds — the exhale is simply a little longer than the inhale. (The classical holding ratio is advanced, teacher-led practice.)",
+        steps = listOf(
+            Step(PhaseType.INHALE, 4000, "Inhale through the left nostril"),
+            Step(PhaseType.EXHALE, 6000, "Exhale through the right nostril"),
+            Step(PhaseType.INHALE, 4000, "Inhale through the right nostril"),
+            Step(PhaseType.EXHALE, 6000, "Exhale through the left nostril")
+        )
+    ),
+    Technique(
+        id = "bhramari",
+        name = "Bhramari (bee breath)",
+        origin = "Yoga · humming breath",
+        summary = "Inhale slowly through both nostrils, then hum on the exhale with lips closed and teeth slightly apart — a steady, low hum like a bee, for the whole exhale. If you like, close your ears by pressing the small flap (tragus) gently inward with your index fingers. Afterwards, sit quietly for a minute and notice the stillness.",
+        steps = listOf(
+            Step(PhaseType.INHALE, 5000, "Breathe in slowly through both nostrils"),
+            Step(PhaseType.HUM, 10000, "Hum like a bee — steady and low")
+        ),
+        cycles = 7
+    ),
+    Technique(
+        id = "ujjayi",
+        name = "Ujjayi (ocean breath)",
+        origin = "Yoga · used in Vinyasa practice",
+        summary = "Mouth closed, all breathing through the nose. A slight constriction at the back of the throat makes a soft ocean sound on both the inhale and the exhale, kept equal in length. Steady and grounding.",
+        steps = listOf(
+            Step(PhaseType.INHALE, 5000, "Inhale with a soft ocean sound"),
+            Step(PhaseType.EXHALE, 5000, "Exhale with the same soft sound")
+        )
+    ),
+    Technique(
+        id = "kapalabhati",
+        name = "Kapalabhati (skull shining)",
+        origin = "Yoga · energising breath",
+        summary = "Sit tall, on an empty stomach. Each stroke is a short, sharp exhale driven by the belly snapping in — the inhale is passive, the belly simply releases and the air falls back in. One stroke per second, in rounds of 30, with slow breaths between rounds. Only the belly moves; chest, shoulders and face stay still.",
+        // One round: a settling inhale, 30 strokes at ~1/second
+        // (out 0.4s, passive in 0.6s), then 3 slow recovery breaths.
+        steps = buildList {
+            add(Step(PhaseType.INHALE, 2500, "Take a slow, deep breath in"))
+            repeat(30) {
+                add(Step(PhaseType.EXHALE, 400, cue = null))
+                add(Step(PhaseType.INHALE, 600, cue = null))
+            }
+            repeat(3) { i ->
+                add(Step(PhaseType.INHALE, 4000, if (i == 0) "Round complete — breathe slowly" else null))
+                add(Step(PhaseType.EXHALE, 6000, cue = null))
+            }
+        },
+        cycles = 3,
+        patternLabel = "30 strokes · slow breaths · × 3 rounds",
+        caution = "Do not practise if you are pregnant or have high blood pressure, heart disease, a hernia, epilepsy, glaucoma, or recent abdominal or chest surgery. Practise on an empty stomach and stop if you feel dizzy."
+    )
+)
