@@ -301,6 +301,22 @@ fun BreathVisual(
                     topLeft = Offset(0f, fillTopY),
                     size = Size(w, bottom - fillTopY)
                 )
+                // Liquid light: a soft bright band sweeping slowly across the fill
+                val bandCenter = w * ((ambient * 3f) % 1.4f - 0.2f)
+                val bandHalf = w * 0.175f
+                drawRect(
+                    brush = Brush.linearGradient(
+                        colors = listOf(
+                            Color.Transparent,
+                            Color.White.copy(alpha = 0.10f),
+                            Color.Transparent
+                        ),
+                        start = Offset(bandCenter - bandHalf, 0f),
+                        end = Offset(bandCenter + bandHalf, 0f)
+                    ),
+                    topLeft = Offset(0f, fillTopY),
+                    size = Size(w, bottom - fillTopY)
+                )
             }
             drawPath(
                 path = lobe,
@@ -329,6 +345,21 @@ fun BreathVisual(
             }
         }
 
+        // Falling light motes on the exhale — drifting down and outward
+        if (state.running && (phase == PhaseType.EXHALE || phase == PhaseType.HUM) && !reduceMotion) {
+            particles.take(12).forEach { p ->
+                val frac = (state.phaseProgress * p.speed + p.seed * 0.55f) % 1f
+                val px = cx + p.xOff * w * (0.05f + 0.17f * frac)
+                val py = top + frac * (bottom - top) * 1.05f
+                val alpha = (1f - frac) * 0.7f
+                drawCircle(
+                    color = Night.Sky.copy(alpha = alpha),
+                    radius = p.size.dp.toPx(),
+                    center = Offset(px, py)
+                )
+            }
+        }
+
         // The countdown numeral: large, thin, resting under the lungs
         if (numeral != null) {
             drawContext.canvas.nativeCanvas.apply {
@@ -337,12 +368,120 @@ fun BreathVisual(
                     textSize = ringR * 0.42f
                     textAlign = android.graphics.Paint.Align.CENTER
                     typeface = android.graphics.Typeface.create(
-                        android.graphics.Typeface.SANS_SERIF, android.graphics.Typeface.NORMAL
+                        android.graphics.Typeface.SERIF, android.graphics.Typeface.NORMAL
                     )
                     isAntiAlias = true
                 }
                 drawText(numeral, cx, cy + ringR * 0.78f, paint)
             }
         }
+    }
+}
+
+/**
+ * The reel's signature: the breath pattern drawn as a glowing trace.
+ *
+ * A scrolling window of the last 14 seconds — gold rising on the inhale,
+ * lavender resting on the hold, sky falling on the exhale — each segment
+ * stroked twice (a wide, faint glow pass under a fine bright line), with a
+ * comet head burning at "now". While no session runs it plays a slow
+ * demonstration of the pattern on the shared ambient clock.
+ */
+@Composable
+fun BreathTrace(
+    technique: Technique,
+    state: BreathState,
+    paceFactor: Float,
+    ambient: Float,
+    modifier: Modifier = Modifier
+) {
+    val steps = technique.steps
+    if (steps.isEmpty()) return
+    val levels = remember(technique.id) { boundaryLevels(steps) }
+    // Effective step durations (seconds) at this pace, their start offsets
+    // within the cycle, and the whole cycle's length.
+    val (effDur, stepStarts, cycleSeconds) = remember(technique.id, paceFactor) {
+        val durations = steps.map { (it.millis * paceFactor / 1000f).coerceAtLeast(0.05f) }
+        val starts = ArrayList<Float>(durations.size)
+        var acc = 0f
+        for (d in durations) {
+            starts.add(acc)
+            acc += d
+        }
+        Triple(durations, starts, acc.coerceAtLeast(0.1f))
+    }
+
+    /** Breath level and active phase at a moment inside the repeating cycle. */
+    fun levelAt(timeInCycle: Float): Pair<Float, PhaseType> {
+        val t = ((timeInCycle % cycleSeconds) + cycleSeconds) % cycleSeconds
+        var idx = steps.lastIndex
+        for (i in steps.indices) {
+            if (t < stepStarts[i] + effDur[i]) {
+                idx = i
+                break
+            }
+        }
+        val step = steps[idx]
+        if (step.type == PhaseType.OBSERVE) {
+            // Observation drifts on a natural rhythm, not a ramp.
+            val local = t - stepStarts[idx]
+            return (0.5f - 0.18f * cos(local * 2f * PI.toFloat() / 5.5f)) to step.type
+        }
+        val frac = ((t - stepStarts[idx]) / effDur[idx]).coerceIn(0f, 1f)
+        val before = levels[idx]
+        val after = levels[idx + 1]
+        return (before + (after - before) * frac) to step.type
+    }
+
+    // "Now", in seconds along the endlessly repeating pattern.
+    val now: Float = if (state.running) {
+        val idx = state.stepIndex.coerceIn(0, steps.lastIndex)
+        (state.cycle - 1).coerceAtLeast(0) * cycleSeconds +
+            stepStarts[idx] + state.phaseProgress * effDur[idx]
+    } else {
+        ambient * cycleSeconds * 2f
+    }
+
+    Canvas(modifier = modifier) {
+        val w = size.width
+        val h = size.height
+        val padY = h * 0.16f
+        val samples = 90
+        val window = 14f
+        val pts = ArrayList<Pair<Offset, PhaseType>>(samples + 1)
+        for (i in 0..samples) {
+            val t = now - window + window * i / samples
+            val (level, type) = levelAt(t)
+            pts.add(
+                Offset(
+                    x = w * i / samples,
+                    y = h - padY - level.coerceIn(0f, 1f) * (h - 2f * padY)
+                ) to type
+            )
+        }
+        // Segmented stroke: glow pass first, then the fine line, coloured per phase.
+        for (i in 0 until samples) {
+            drawLine(
+                color = phaseColor(pts[i + 1].second).copy(alpha = 0.18f),
+                start = pts[i].first,
+                end = pts[i + 1].first,
+                strokeWidth = 7.dp.toPx(),
+                cap = StrokeCap.Round
+            )
+        }
+        for (i in 0 until samples) {
+            drawLine(
+                color = phaseColor(pts[i + 1].second),
+                start = pts[i].first,
+                end = pts[i + 1].first,
+                strokeWidth = 2.2.dp.toPx(),
+                cap = StrokeCap.Round
+            )
+        }
+        // Comet head at "now": a bright core inside a soft halo.
+        val head = pts.last().first
+        val headCol = phaseColor(pts.last().second)
+        drawCircle(color = headCol.copy(alpha = 0.25f), radius = 9.dp.toPx(), center = head)
+        drawCircle(color = headCol, radius = 4.dp.toPx(), center = head)
     }
 }
