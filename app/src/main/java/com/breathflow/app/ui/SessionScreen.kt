@@ -1,7 +1,13 @@
 package com.breathflow.app.ui
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -46,12 +52,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -196,6 +204,7 @@ fun SessionScreen(
             1 -> StageContent(
                 technique = technique,
                 state = state,
+                pace = pace,
                 ambient = rememberAmbient(),
                 reduceMotion = reduceMotion,
                 onPauseResume = { session.togglePause() },
@@ -493,35 +502,105 @@ private fun PatternTimeline(technique: Technique) {
         return
     }
     val total = technique.steps.sumOf { it.millis }.coerceAtLeast(1L)
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(6.dp)
-    ) {
-        technique.steps.forEach { step ->
-            val frac = step.millis.toFloat() / total
-            val col = phaseColor(step.type)
-            Column(
-                modifier = Modifier
-                    .weight(frac.coerceAtLeast(0.14f))
-                    .height(64.dp)
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(col.copy(alpha = 0.20f))
-                    .border(1.dp, col.copy(alpha = 0.45f), RoundedCornerShape(16.dp))
-                    .padding(horizontal = 10.dp, vertical = 9.dp)
-            ) {
-                Text(
-                    text = phaseWord(step.type).uppercase(),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = col,
-                    fontWeight = FontWeight.Bold
-                )
-                Text(
-                    text = "${secondsText(step.millis)} sec",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = Night.TextHi,
-                    fontWeight = FontWeight.SemiBold
-                )
+    // The row weights (small steps get a floor so their labels stay readable);
+    // the playhead overlay reads these same proportions to stay in step.
+    val weights = technique.steps.map { (it.millis.toFloat() / total).coerceAtLeast(0.14f) }
+    val weightSum = weights.sum().coerceAtLeast(0.01f)
+
+    // A light playhead sweeping the pattern on a loop — at most 12 s a pass.
+    val sweepSeconds = (total / 1000f).coerceIn(2f, 12f)
+    val transition = rememberInfiniteTransition(label = "patternPlayhead")
+    val sweep by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = (sweepSeconds * 1000).toInt(), easing = LinearEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "patternSweep"
+    )
+    val activeIndex = run {
+        var acc = 0f
+        var idx = technique.steps.lastIndex
+        for (i in weights.indices) {
+            if (sweep < (acc + weights[i]) / weightSum) {
+                idx = i
+                break
             }
+            acc += weights[i]
+        }
+        idx
+    }
+
+    Box(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            technique.steps.forEachIndexed { index, step ->
+                val col = phaseColor(step.type)
+                val isActive = index == activeIndex
+                Column(
+                    modifier = Modifier
+                        .weight(weights[index])
+                        .height(64.dp)
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(col.copy(alpha = if (isActive) 0.38f else 0.20f))
+                        .border(
+                            1.dp,
+                            col.copy(alpha = if (isActive) 0.85f else 0.45f),
+                            RoundedCornerShape(16.dp)
+                        )
+                        .padding(horizontal = 10.dp, vertical = 9.dp)
+                ) {
+                    Text(
+                        text = phaseWord(step.type).uppercase(),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = col,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        text = "${secondsText(step.millis)} sec",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = Night.TextHi,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+            }
+        }
+        // The playhead itself: a slim light line with a dot at its head.
+        Canvas(modifier = Modifier.matchParentSize()) {
+            val gap = 6.dp.toPx()
+            val avail = size.width - gap * (weights.size - 1).coerceAtLeast(0)
+            var x = 0f
+            var acc = 0f
+            var px = size.width
+            for (i in weights.indices) {
+                val blockW = weights[i] / weightSum * avail
+                val startFrac = acc / weightSum
+                val endFrac = (acc + weights[i]) / weightSum
+                if (sweep <= endFrac || i == weights.lastIndex) {
+                    val local = if (endFrac > startFrac) {
+                        ((sweep - startFrac) / (endFrac - startFrac)).coerceIn(0f, 1f)
+                    } else 0f
+                    px = x + local * blockW
+                    break
+                }
+                x += blockW + gap
+                acc += weights[i]
+            }
+            drawLine(
+                color = Color.White.copy(alpha = 0.85f),
+                start = Offset(px, 3.dp.toPx()),
+                end = Offset(px, size.height - 3.dp.toPx()),
+                strokeWidth = 2.dp.toPx(),
+                cap = StrokeCap.Round
+            )
+            drawCircle(
+                color = Color.White,
+                radius = 3.5.dp.toPx(),
+                center = Offset(px, 7.dp.toPx())
+            )
         }
     }
 }
@@ -555,6 +634,7 @@ private fun OptionToggleRow(
 private fun StageContent(
     technique: Technique,
     state: BreathState,
+    pace: Pace,
     ambient: Float,
     reduceMotion: Boolean,
     onPauseResume: () -> Unit,
@@ -639,13 +719,27 @@ private fun StageContent(
                 }
             }
 
-            // The visual
+            // The visual, resting in a soft glow tinted by the live phase
+            val glowCol by animateColorAsState(
+                targetValue = phaseColor(state.phase),
+                animationSpec = tween(700),
+                label = "stageGlow"
+            )
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .aspectRatio(1f)
                     .semantics { contentDescription = "Breathing guide. ${state.phase.label}" }
             ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(
+                            Brush.radialGradient(
+                                listOf(glowCol.copy(alpha = 0.13f), Color.Transparent)
+                            )
+                        )
+                )
                 BreathVisual(
                     technique = technique,
                     state = state,
@@ -656,6 +750,19 @@ private fun StageContent(
                 )
             }
 
+            // The reel's signature: the breath pattern as a glowing trace
+            Spacer(Modifier.height(10.dp))
+            BreathTrace(
+                technique = technique,
+                state = state,
+                paceFactor = pace.factor,
+                ambient = ambient,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(64.dp)
+            )
+            Spacer(Modifier.height(6.dp))
+
             // Phase word + cue, crossfading as phases change (250 ms)
             AnimatedContent(
                 targetState = if (state.paused) "Paused" else state.phase.label,
@@ -665,7 +772,9 @@ private fun StageContent(
                 Text(
                     text = word,
                     style = MaterialTheme.typography.displaySmall,
+                    fontFamily = FontFamily.Serif,
                     fontWeight = FontWeight.SemiBold,
+                    letterSpacing = 1.2.sp,
                     color = Night.TextHi,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.fillMaxWidth()
@@ -757,6 +866,22 @@ private fun CompletionScreen(
 ) {
     Box(modifier = Modifier.fillMaxSize()) {
         StarfieldBackground(ambient = ambient)
+        // Slow expanding light rings behind the ceremony — gold, lavender, sky
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val cx = size.width / 2f
+            val cy = size.height * 0.30f
+            val ringBase = size.minDimension * 0.48f
+            val ringCols = listOf(Night.Gold, Night.Lavender, Night.Sky)
+            for (i in 0 until 3) {
+                val frac = (ambient * 3f + i / 3f) % 1f
+                drawCircle(
+                    color = ringCols[i].copy(alpha = (1f - frac) * 0.35f),
+                    radius = ringBase * frac.coerceAtLeast(0.02f),
+                    center = Offset(cx, cy),
+                    style = androidx.compose.ui.graphics.drawscope.Stroke(width = 2.dp.toPx())
+                )
+            }
+        }
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -820,6 +945,7 @@ private fun CompletionScreen(
                         brush = Brush.horizontalGradient(
                             listOf(Night.Gold, Color(0xFFF0A58A), Night.Lavender)
                         ),
+                        fontFamily = FontFamily.Serif,
                         fontWeight = FontWeight.Bold,
                         fontSize = 46.sp
                     )
