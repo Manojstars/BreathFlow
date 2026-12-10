@@ -151,6 +151,7 @@ private fun HomeTabContent(
     onSeeAll: () -> Unit
 ) {
     val streak = remember(refreshKey) { prefs.streakDays() }
+    val historyDays = remember(refreshKey) { prefs.history().map { it.epochDay }.toSet() }
     val calendar = Calendar.getInstance()
     val greeting = when (calendar.get(Calendar.HOUR_OF_DAY)) {
         in 5..11 -> "GOOD MORNING"
@@ -202,6 +203,34 @@ private fun HomeTabContent(
                 Text(text = "M", color = Night.Ink, fontSize = 20.sp, fontWeight = FontWeight.Bold)
             }
         }
+        // The last seven days as dots — gold where a practice landed
+        val nowMs = System.currentTimeMillis()
+        val todayDay = Math.floorDiv(nowMs + TimeZone.getDefault().getOffset(nowMs), 86_400_000L)
+        val weekLetters = listOf("S", "M", "T", "W", "T", "F", "S")
+        Spacer(Modifier.height(12.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            (6 downTo 0).forEach { back ->
+                val day = todayDay - back
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Box(
+                        modifier = Modifier
+                            .size(10.dp)
+                            .clip(CircleShape)
+                            .then(
+                                if (day in historyDays) Modifier.background(Night.Gold)
+                                else Modifier.background(Night.GlassFill)
+                                    .border(1.dp, Night.GlassBorder, CircleShape)
+                            )
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        text = weekLetters[((day + 4) % 7).toInt()],
+                        fontSize = 10.sp,
+                        color = Night.TextLow
+                    )
+                }
+            }
+        }
         Spacer(Modifier.height(14.dp))
         Text(
             text = buildAnnotatedString {
@@ -234,7 +263,7 @@ private fun HomeTabContent(
                 .padding(20.dp)
         ) {
             LungsArt(
-                fill = 0.55f - 0.08f * kotlin.math.cos(ambient * 2f * Math.PI.toFloat() * 6f),
+                fill = 0.46f - 0.10f * kotlin.math.cos(ambient * 2f * Math.PI.toFloat() * 6f),
                 fillTop = Color(0xFFF7CE7B),
                 fillBottom = dailyIdentity.colorA,
                 haloColor = dailyIdentity.colorA,
@@ -512,6 +541,8 @@ private fun JourneyTabContent(prefs: Prefs, refreshKey: HomeTab) {
             JourneyStat(value = "$totalSessions", label = "SESSIONS", modifier = Modifier.weight(1f))
             JourneyStat(value = "$totalMinutes", label = "MINUTES", modifier = Modifier.weight(1f))
         }
+        Spacer(Modifier.height(20.dp))
+        WeekChart(history = history)
         Spacer(Modifier.height(22.dp))
         Text(
             text = "HISTORY",
@@ -532,6 +563,89 @@ private fun JourneyTabContent(prefs: Prefs, refreshKey: HomeTab) {
             history.take(30).forEach { record -> HistoryRow(record, formatter) }
         }
         Spacer(Modifier.height(18.dp))
+    }
+}
+
+/** The last seven days of practice as a small bar chart inside a glass card. */
+@Composable
+private fun WeekChart(history: List<SessionRecord>) {
+    val nowMs = System.currentTimeMillis()
+    val today = Math.floorDiv(nowMs + TimeZone.getDefault().getOffset(nowMs), 86_400_000L)
+    val days = (6 downTo 0).map { today - it }  // oldest → today
+    val minutes = days.map { day -> history.filter { it.epochDay == day }.sumOf { it.seconds } / 60 }
+    val maxMinutes = minutes.maxOrNull() ?: 0
+    val letters = listOf("S", "M", "T", "W", "T", "F", "S")
+
+    GlassBox(modifier = Modifier.fillMaxWidth(), corner = 20.dp) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(
+                text = "This week",
+                style = MaterialTheme.typography.titleMedium,
+                color = Night.TextHi
+            )
+            if (maxMinutes <= 0) {
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    text = "Your week of breath will appear here",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = Night.TextMid
+                )
+            }
+            Spacer(Modifier.height(14.dp))
+            Row(modifier = Modifier.fillMaxWidth()) {
+                days.forEachIndexed { i, day ->
+                    val mins = minutes[i]
+                    val isToday = i == days.lastIndex
+                    val barDp = if (maxMinutes > 0) {
+                        8f + (mins.toFloat() / maxMinutes) * 88f
+                    } else 8f
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        if (isToday && mins > 0) {
+                            Text(
+                                text = "$mins",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = Night.Gold,
+                                fontWeight = FontWeight.Bold
+                            )
+                        } else {
+                            Spacer(Modifier.height(15.dp))
+                        }
+                        Spacer(Modifier.height(4.dp))
+                        Box(
+                            modifier = Modifier.height(96.dp),
+                            contentAlignment = Alignment.BottomCenter
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .width(22.dp)
+                                    .height(barDp.dp)
+                                    .clip(
+                                        RoundedCornerShape(
+                                            topStart = 11.dp, topEnd = 11.dp,
+                                            bottomStart = 3.dp, bottomEnd = 3.dp
+                                        )
+                                    )
+                                    .then(
+                                        if (isToday) Modifier.background(
+                                            Brush.verticalGradient(Night.Sunset)
+                                        )
+                                        else Modifier.background(Night.Sky.copy(alpha = 0.55f))
+                                    )
+                            )
+                        }
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            text = letters[((day + 4) % 7).toInt()],
+                            fontSize = 10.sp,
+                            color = Night.TextLow
+                        )
+                    }
+                }
+            }
+        }
     }
 }
 
