@@ -27,6 +27,15 @@ jobs:
         with:
           gradle-version: '8.9'
 
+      # The version comes from app/build.gradle.kts, so a version bump
+      # never needs a workflow edit again.
+      - name: Read app version
+        id: ver
+        run: |
+          V=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          echo "Building BreathFlow v$V"
+
       # Builds the signed release APK when the release keystore secret has
       # been set up (see RELEASE_SIGNING.md); until then it builds the debug
       # APK, exactly as v1.0–v1.2 were built, so a build never fails just
@@ -37,29 +46,31 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          APP_VERSION: ${{ steps.ver.outputs.version }}
         run: |
           if [ -n "$KEYSTORE_B64" ]; then
             printf '%s' "$KEYSTORE_B64" | tr -cd 'A-Za-z0-9+/=' | base64 -d > release.keystore
             export KEYSTORE_FILE="$PWD/release.keystore"
             gradle :app:assembleRelease --no-daemon
-            cp app/build/outputs/apk/release/app-release.apk BreathFlow-v1.4.apk
+            cp app/build/outputs/apk/release/app-release.apk "BreathFlow-v${APP_VERSION}.apk"
           else
             gradle :app:assembleDebug --no-daemon
-            cp app/build/outputs/apk/debug/app-debug.apk BreathFlow-v1.4.apk
+            cp app/build/outputs/apk/debug/app-debug.apk "BreathFlow-v${APP_VERSION}.apk"
           fi
 
       - uses: actions/upload-artifact@v4
         with:
-          name: BreathFlow-v1.4-apk
-          path: BreathFlow-v1.4.apk
+          name: BreathFlow-v${{ steps.ver.outputs.version }}-apk
+          path: BreathFlow-v${{ steps.ver.outputs.version }}.apk
 
-      # Also attach the APK to the v1.4 GitHub release so it can be
+      # Also attach the APK to its GitHub release so it can be
       # downloaded directly, without needing a GitHub login.
-      - name: Publish APK to the v1.4 release
+      - name: Publish APK to the release
         env:
           GH_TOKEN: ${{ github.token }}
+          APP_VERSION: ${{ steps.ver.outputs.version }}
         run: |
-          gh release view v1.4 >/dev/null 2>&1 || gh release create v1.4 \
-            --title "BreathFlow v1.4" \
-            --notes "Night Sky, Living Light: the full visual redesign — glass and glow, a rebuilt home with Daily Breath and streaks, technique detail with the pattern drawn as time, a glowing phase-coloured progress ring, phase pills and display type, phase-synced haptics, and the Namaste completion ceremony with session stats. Techniques unchanged from v1.3."
-          gh release upload v1.4 BreathFlow-v1.4.apk --clobber
+          gh release view "v${APP_VERSION}" >/dev/null 2>&1 || gh release create "v${APP_VERSION}" \
+            --title "BreathFlow v${APP_VERSION}" \
+            --notes "BreathFlow v${APP_VERSION}. See the repo for what changed in this version."
+          gh release upload "v${APP_VERSION}" "BreathFlow-v${APP_VERSION}.apk" --clobber
