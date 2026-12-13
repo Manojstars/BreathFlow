@@ -14,19 +14,27 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -37,15 +45,23 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.breathflow.app.BuildConfig
 import com.breathflow.app.CueVoice
+import com.breathflow.app.Links
 import com.breathflow.app.Prefs
+import com.breathflow.app.WELLNESS_DISCLAIMER
 import com.breathflow.app.SessionRecord
 import com.breathflow.app.Technique
 import com.breathflow.app.allTechniques
@@ -77,8 +93,9 @@ fun HomeScreen(
 
     Box(modifier = Modifier.fillMaxSize()) {
         StarfieldBackground(ambient = ambient)
-        Column(modifier = Modifier.fillMaxSize()) {
-            Box(modifier = Modifier.weight(1f)) {
+        Column(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
+            AdaptiveContent(modifier = Modifier.weight(1f)) {
+            Box(modifier = Modifier.fillMaxSize()) {
                 AnimatedContent(
                     targetState = tab,
                     transitionSpec = { fadeIn(tween(320)) togetherWith fadeOut(tween(200)) },
@@ -99,6 +116,7 @@ fun HomeScreen(
                     }
                 }
             }
+            }
             BottomBar(tab = tab, onTab = { tab = it })
         }
     }
@@ -111,25 +129,34 @@ private fun BottomBar(tab: HomeTab, onTab: (HomeTab) -> Unit) {
             .fillMaxWidth()
             .background(Color(0xE60B0820))
             .border(width = 0.8.dp, color = Night.GlassBorder)
+            .navigationBarsPadding()
             .padding(horizontal = 12.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.SpaceAround
     ) {
         HomeTab.entries.forEach { item ->
-            val selected = item == tab
-            val tint = if (selected) Night.Gold else Night.TextLow
+            val isSelected = item == tab
+            val tint = if (isSelected) Night.Gold else Night.TextLow
             Column(
                 modifier = Modifier
+                    .heightIn(min = 48.dp)
+                    .widthIn(min = 64.dp)
                     .clip(RoundedCornerShape(16.dp))
+                    .semantics {
+                        selected = isSelected
+                        contentDescription = item.label
+                        stateDescription = if (isSelected) "Selected" else "Not selected"
+                    }
                     .clickable(role = Role.Tab) { onTab(item) }
                     .padding(horizontal = 14.dp, vertical = 6.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
             ) {
                 GlyphCanvas(item.glyph, tint, Modifier.size(23.dp))
                 Spacer(Modifier.height(3.dp))
                 Text(
                     text = item.label,
-                    fontSize = 11.5.sp,
-                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                    fontSize = 12.sp,
+                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                     color = tint
                 )
             }
@@ -197,10 +224,11 @@ private fun HomeTabContent(
                 modifier = Modifier
                     .size(50.dp)
                     .clip(CircleShape)
-                    .background(Night.SunsetBrush),
+                    .background(Night.SunsetBrush)
+                    .semantics { contentDescription = "Your practice profile" },
                 contentAlignment = Alignment.Center
             ) {
-                Text(text = "M", color = Night.Ink, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                GlyphCanvas(Glyph.PERSON, Night.Ink, Modifier.size(26.dp))
             }
         }
         // The last seven days as dots — gold where a practice landed
@@ -208,7 +236,14 @@ private fun HomeTabContent(
         val todayDay = Math.floorDiv(nowMs + TimeZone.getDefault().getOffset(nowMs), 86_400_000L)
         val weekLetters = listOf("S", "M", "T", "W", "T", "F", "S")
         Spacer(Modifier.height(12.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        val practisedCount = (6 downTo 0).count { (todayDay - it) in historyDays }
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.semantics(mergeDescendants = true) {
+                contentDescription =
+                    "Last seven days: practised on $practisedCount of 7 days"
+            }
+        ) {
             (6 downTo 0).forEach { back ->
                 val day = todayDay - back
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -225,7 +260,7 @@ private fun HomeTabContent(
                     Spacer(Modifier.height(4.dp))
                     Text(
                         text = weekLetters[((day + 4) % 7).toInt()],
-                        fontSize = 10.sp,
+                        fontSize = 11.5.sp,
                         color = Night.TextLow
                     )
                 }
@@ -259,6 +294,10 @@ private fun HomeTabContent(
                     )
                 )
                 .border(1.dp, Night.GlassBorder, RoundedCornerShape(28.dp))
+                .semantics {
+                    contentDescription =
+                        "Daily breath: ${daily.name}. ${dailyIdentity.tagline}. Open details"
+                }
                 .clickable(role = Role.Button) { onSelect(daily) }
                 .padding(20.dp)
         ) {
@@ -295,9 +334,10 @@ private fun HomeTabContent(
                 Spacer(Modifier.height(16.dp))
                 Row(
                     modifier = Modifier
-                        .height(48.dp)
+                        .heightIn(min = 48.dp)
                         .clip(RoundedCornerShape(50))
                         .background(Color.White)
+                        .semantics { contentDescription = "Begin ${daily.name} now" }
                         .clickable(role = Role.Button) { onDailyBegin(daily) }
                         .padding(horizontal = 20.dp),
                     verticalAlignment = Alignment.CenterVertically
@@ -332,15 +372,21 @@ private fun HomeTabContent(
                     color = Night.TextHi,
                     modifier = Modifier.weight(1f)
                 )
-                Text(
-                    text = "See all",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = Night.Lavender,
+                Box(
                     modifier = Modifier
+                        .heightIn(min = 48.dp)
                         .clip(RoundedCornerShape(12.dp))
+                        .semantics { contentDescription = "See all techniques" }
                         .clickable(role = Role.Button) { onSeeAll() }
-                        .padding(horizontal = 6.dp, vertical = 4.dp)
-                )
+                        .padding(horizontal = 10.dp, vertical = 6.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "See all",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = Night.Lavender
+                    )
+                }
             }
             Spacer(Modifier.height(10.dp))
             Row(
@@ -380,26 +426,32 @@ private fun HomeTabContent(
 @Composable
 private fun IntentTile(technique: Technique, onSelect: (Technique) -> Unit) {
     val identity = identityOf(technique)
+    // The identity colour is darkened toward the night background so the
+    // white tile text keeps WCAG AA contrast (4.5:1) on every tile.
     Column(
         modifier = Modifier
-            .width(168.dp)
-            .height(132.dp)
+            .widthIn(min = 168.dp, max = 210.dp)
+            .heightIn(min = 132.dp)
             .clip(RoundedCornerShape(24.dp))
             .background(
                 Brush.linearGradient(
-                    colors = listOf(identity.colorB.copy(alpha = 0.85f), identity.colorB.copy(alpha = 0.45f)),
+                    colors = listOf(scrimmed(identity.colorB, 0.55f), scrimmed(identity.colorB, 0.72f)),
                     start = androidx.compose.ui.geometry.Offset(0f, 0f),
                     end = androidx.compose.ui.geometry.Offset(Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY)
                 )
             )
             .border(1.dp, Night.GlassBorder, RoundedCornerShape(24.dp))
+            .semantics(mergeDescendants = true) {
+                contentDescription =
+                    "${technique.name}. ${identity.tagline}. Pattern ${patternChip(technique)}"
+            }
             .clickable(role = Role.Button) { onSelect(technique) }
             .padding(15.dp)
     ) {
         Text(
             text = identity.intentWord.uppercase(),
             style = MaterialTheme.typography.labelMedium,
-            color = Color.White.copy(alpha = 0.75f),
+            color = Night.GoldLight,
             fontWeight = FontWeight.Bold
         )
         Spacer(Modifier.height(5.dp))
@@ -408,12 +460,12 @@ private fun IntentTile(technique: Technique, onSelect: (Technique) -> Unit) {
             style = MaterialTheme.typography.titleMedium,
             color = Color.White
         )
-        Spacer(Modifier.weight(1f))
+        Spacer(Modifier.height(10.dp))
         Text(
             text = patternChip(technique),
             style = MaterialTheme.typography.bodySmall,
-            color = Color.White.copy(alpha = 0.85f),
-            maxLines = 1
+            color = Color.White,
+            maxLines = 2
         )
     }
 }
@@ -425,6 +477,11 @@ fun TechniqueRow(technique: Technique, onSelect: (Technique) -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .semantics(mergeDescendants = true) {
+                contentDescription =
+                    "${technique.name}. ${technique.origin}. Pattern ${patternChip(technique)}"
+            }
             .clickable(role = Role.Button) { onSelect(technique) }
             .padding(vertical = 11.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -442,7 +499,7 @@ fun TechniqueRow(technique: Technique, onSelect: (Technique) -> Unit) {
                 text = technique.origin,
                 style = MaterialTheme.typography.bodySmall,
                 color = Night.TextLow,
-                maxLines = 1
+                maxLines = 2
             )
         }
         Text(
@@ -450,8 +507,8 @@ fun TechniqueRow(technique: Technique, onSelect: (Technique) -> Unit) {
             style = MaterialTheme.typography.labelMedium,
             color = Night.Gold,
             fontWeight = FontWeight.SemiBold,
-            maxLines = 1,
-            modifier = Modifier.fillMaxWidth(0.32f)
+            maxLines = 2,
+            modifier = Modifier.widthIn(max = 130.dp)
         )
         GlyphCanvas(Glyph.CHEVRON, Night.TextLow, Modifier.size(16.dp))
     }
@@ -576,12 +633,27 @@ private fun WeekChart(history: List<SessionRecord>) {
     val maxMinutes = minutes.maxOrNull() ?: 0
     val letters = listOf("S", "M", "T", "W", "T", "F", "S")
 
-    GlassBox(modifier = Modifier.fillMaxWidth(), corner = 20.dp) {
+    val dayNames = listOf("Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday")
+    val chartDescription = "Bar chart of practice minutes for the last seven days. " +
+        days.mapIndexed { i, day ->
+            "${dayNames[((day + 4) % 7).toInt()]} ${minutes[i]} minutes"
+        }.joinToString(", ") + ". Total ${minutes.sum()} minutes this week."
+    GlassBox(
+        modifier = Modifier
+            .fillMaxWidth()
+            .semantics(mergeDescendants = true) { contentDescription = chartDescription },
+        corner = 20.dp
+    ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
                 text = "This week",
                 style = MaterialTheme.typography.titleMedium,
                 color = Night.TextHi
+            )
+            Text(
+                text = "${minutes.sum()} minutes practised in the last seven days",
+                style = MaterialTheme.typography.bodySmall,
+                color = Night.TextMid
             )
             if (maxMinutes <= 0) {
                 Spacer(Modifier.height(6.dp))
@@ -639,7 +711,7 @@ private fun WeekChart(history: List<SessionRecord>) {
                         Spacer(Modifier.height(6.dp))
                         Text(
                             text = letters[((day + 4) % 7).toInt()],
-                            fontSize = 10.sp,
+                            fontSize = 11.5.sp,
                             color = Night.TextLow
                         )
                     }
@@ -705,6 +777,18 @@ private fun YouTabContent(prefs: Prefs, voice: CueVoice) {
     var voiceOn by remember { mutableStateOf(voice.voiceEnabled) }
     var soundOn by remember { mutableStateOf(voice.soundEnabled) }
     var hapticsOn by remember { mutableStateOf(prefs.hapticsOn) }
+    var dataVersion by remember { mutableStateOf(0) }
+    var confirmDeleteHistory by remember { mutableStateOf(false) }
+    var confirmResetAll by remember { mutableStateOf(false) }
+    var dataMessage by remember { mutableStateOf<String?>(null) }
+    val context = LocalContext.current
+    val sessionCount = remember(dataVersion) { prefs.totalSessions() }
+
+    fun openUrl(url: String) {
+        runCatching {
+            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+        }
+    }
 
     Column(
         modifier = Modifier
@@ -718,14 +802,15 @@ private fun YouTabContent(prefs: Prefs, voice: CueVoice) {
                 modifier = Modifier
                     .size(58.dp)
                     .clip(CircleShape)
-                    .background(Night.SunsetBrush),
+                    .background(Night.SunsetBrush)
+                    .semantics { contentDescription = "Your practice profile" },
                 contentAlignment = Alignment.Center
             ) {
-                Text(text = "M", color = Night.Ink, fontSize = 23.sp, fontWeight = FontWeight.Bold)
+                GlyphCanvas(Glyph.PERSON, Night.Ink, Modifier.size(30.dp))
             }
             Spacer(Modifier.width(14.dp))
             Column {
-                Text(text = "Manu", style = MaterialTheme.typography.headlineSmall, color = Night.TextHi)
+                Text(text = "You", style = MaterialTheme.typography.headlineSmall, color = Night.TextHi)
                 Text(
                     text = "Breathing under the night sky",
                     style = MaterialTheme.typography.bodyMedium,
@@ -750,6 +835,14 @@ private fun YouTabContent(prefs: Prefs, voice: CueVoice) {
                 prefs.voiceOn = it
             }
         )
+        if (voiceOn && !voice.voiceAvailable) {
+            Text(
+                text = "Voice guide is unavailable on this device right now — chimes and on-screen cues still work.",
+                style = MaterialTheme.typography.bodySmall,
+                color = Night.GoldLight
+            )
+            Spacer(Modifier.height(6.dp))
+        }
         YouToggleRow(
             title = "Ambient sound",
             subtitle = "Breath sounds and singing-bowl chimes",
@@ -769,16 +862,158 @@ private fun YouTabContent(prefs: Prefs, voice: CueVoice) {
                 prefs.hapticsOn = it
             }
         )
+
+        Spacer(Modifier.height(20.dp))
+        Text(
+            text = "ABOUT & SAFETY",
+            style = MaterialTheme.typography.labelLarge,
+            color = Night.TextLow
+        )
+        Spacer(Modifier.height(8.dp))
+        GlassBox(modifier = Modifier.fillMaxWidth(), corner = 20.dp) {
+            Text(
+                text = WELLNESS_DISCLAIMER,
+                style = MaterialTheme.typography.bodyMedium,
+                color = Night.TextMid,
+                modifier = Modifier.padding(16.dp)
+            )
+        }
+
+        Spacer(Modifier.height(20.dp))
+        Text(
+            text = "PRIVACY & SUPPORT",
+            style = MaterialTheme.typography.labelLarge,
+            color = Night.TextLow
+        )
+        Spacer(Modifier.height(8.dp))
+        GhostButton(
+            text = "Privacy policy",
+            onClick = { openUrl(Links.PRIVACY_URL) },
+            modifier = Modifier.fillMaxWidth()
+        )
+        Spacer(Modifier.height(10.dp))
+        GhostButton(
+            text = "Support & contact",
+            onClick = { openUrl(Links.SUPPORT_URL) },
+            modifier = Modifier.fillMaxWidth()
+        )
+        Spacer(Modifier.height(8.dp))
+        Text(
+            text = "BreathFlow has no account and no internet connection. Your settings and practice history are stored only on this phone and are excluded from device backup.",
+            style = MaterialTheme.typography.bodySmall,
+            color = Night.TextLow
+        )
+
+        Spacer(Modifier.height(20.dp))
+        Text(
+            text = "YOUR DATA",
+            style = MaterialTheme.typography.labelLarge,
+            color = Night.TextLow
+        )
+        Spacer(Modifier.height(8.dp))
+        Text(
+            text = if (sessionCount == 0) {
+                "No sessions recorded yet."
+            } else {
+                "$sessionCount sessions recorded on this phone."
+            },
+            style = MaterialTheme.typography.bodyMedium,
+            color = Night.TextMid
+        )
+        dataMessage?.let {
+            Spacer(Modifier.height(6.dp))
+            Text(
+                text = it,
+                style = MaterialTheme.typography.bodySmall,
+                color = Night.GoldLight,
+                modifier = Modifier.semantics { contentDescription = it }
+            )
+        }
+        Spacer(Modifier.height(10.dp))
+        GhostButton(
+            text = "Export my history",
+            onClick = {
+                val share = Intent(Intent.ACTION_SEND).apply {
+                    type = "text/plain"
+                    putExtra(Intent.EXTRA_SUBJECT, "BreathFlow practice history")
+                    putExtra(Intent.EXTRA_TEXT, prefs.exportHistoryText())
+                }
+                runCatching {
+                    context.startActivity(Intent.createChooser(share, "Export my history"))
+                }
+            },
+            modifier = Modifier.fillMaxWidth()
+        )
+        Spacer(Modifier.height(10.dp))
+        GhostButton(
+            text = "Delete my history",
+            onClick = { confirmDeleteHistory = true },
+            modifier = Modifier.fillMaxWidth()
+        )
+        Spacer(Modifier.height(10.dp))
+        GhostButton(
+            text = "Reset all local data",
+            onClick = { confirmResetAll = true },
+            modifier = Modifier.fillMaxWidth()
+        )
+
         Spacer(Modifier.height(20.dp))
         GlassBox(modifier = Modifier.fillMaxWidth(), corner = 20.dp) {
             Text(
-                text = "BreathFlow 1.4 · Night Sky, Living Light.\nEvery technique follows its researched protocol; your history never leaves this phone. If your phone's reduce-motion setting is on, BreathFlow calms its animations to match.",
+                text = "BreathFlow ${BuildConfig.VERSION_NAME} · Night Sky, Living Light.\nEvery technique follows its researched protocol; your history never leaves this phone. If your phone's reduce-motion setting is on, BreathFlow calms its animations to match.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = Night.TextMid,
                 modifier = Modifier.padding(16.dp)
             )
         }
         Spacer(Modifier.height(18.dp))
+    }
+
+    if (confirmDeleteHistory) {
+        AlertDialog(
+            onDismissRequest = { confirmDeleteHistory = false },
+            title = { Text("Delete my history?") },
+            text = {
+                Text("This permanently deletes every recorded session and your streak on this phone. Your settings stay. This cannot be undone.")
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    prefs.deleteHistory()
+                    dataVersion++
+                    dataMessage = "Your history has been deleted from this phone."
+                    confirmDeleteHistory = false
+                }) { Text("Delete history") }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmDeleteHistory = false }) { Text("Keep") }
+            }
+        )
+    }
+
+    if (confirmResetAll) {
+        AlertDialog(
+            onDismissRequest = { confirmResetAll = false },
+            title = { Text("Reset all local data?") },
+            text = {
+                Text("This permanently deletes your history, streaks and all BreathFlow settings on this phone, returning the app to its first-launch state. This cannot be undone.")
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    prefs.deleteAllData()
+                    voiceOn = true
+                    soundOn = true
+                    hapticsOn = true
+                    voice.voiceEnabled = true
+                    voice.soundEnabled = true
+                    dataVersion++
+                    dataMessage = "All local BreathFlow data has been reset."
+                    confirmResetAll = false
+                }) { Text("Reset everything") }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmResetAll = false }) { Text("Keep") }
+            }
+        )
     }
 }
 
@@ -799,6 +1034,6 @@ private fun YouToggleRow(
             Text(text = title, style = MaterialTheme.typography.titleMedium, color = Night.TextHi)
             Text(text = subtitle, style = MaterialTheme.typography.bodySmall, color = Night.TextLow)
         }
-        GradientToggle(checked = checked, onChange = onChange)
+        GradientToggle(checked = checked, onChange = onChange, contentDescription = title)
     }
 }
