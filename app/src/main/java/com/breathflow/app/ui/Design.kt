@@ -372,7 +372,7 @@ fun RoundIconButton(
 @Composable
 fun <T> SegmentedPills(
     options: List<Pair<T, String>>,
-    selected: T,
+    selectedValue: T,
     onSelect: (T) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -381,7 +381,7 @@ fun <T> SegmentedPills(
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         options.forEach { (value, label) ->
-            val isSel = value == selected
+            val isSel = value == selectedValue
             Box(
                 modifier = Modifier
                     .heightIn(min = 48.dp)
