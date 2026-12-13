@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BreathFlow mark: two gold lungs and a light trachea, drawn for the
+     108dp adaptive-icon viewport with the art kept inside the safe zone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Trachea -->
+    <path
+        android:pathData="M52,20 h4 v18 h-4 z"
+        android:fillColor="#E9DCFF" />
+    <!-- Bronchi -->
+    <path
+        android:pathData="M54,34 L45,46"
+        android:strokeColor="#E9DCFF"
+        android:strokeWidth="3"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M54,34 L63,46"
+        android:strokeColor="#E9DCFF"
+        android:strokeWidth="3"
+        android:strokeLineCap="round" />
+    <!-- Left lobe -->
+    <path
+        android:pathData="M46,42 C40,37 32,40 29,50 C25,62 28,78 36,83 C42,87 47,82 48,72 C48,60 48,48 46,42 Z"
+        android:fillColor="#F5B544" />
+    <!-- Right lobe -->
+    <path
+        android:pathData="M62,42 C68,37 76,40 79,50 C83,62 80,78 72,83 C66,87 61,82 60,72 C60,60 60,48 62,42 Z"
+        android:fillColor="#FFD98A" />
+</vector>
