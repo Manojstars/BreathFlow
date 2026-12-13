@@ -13,11 +13,15 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -35,6 +39,12 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.state.ToggleableState
+import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -48,9 +58,15 @@ import kotlin.math.sin
 import kotlin.random.Random
 
 /**
- * "Night Sky, Living Light" — the v1.4 design system.
- * Starry near-black indigo, glass surfaces, gold / lavender / sky phase
- * colours, and one sunset gradient for every primary action.
+ * "Night Sky, Living Light" — the BreathFlow design system (locked reel-type
+ * graphics: starry stage, glowing pattern trace, outline lungs filling with
+ * light). Starry near-black indigo, glass surfaces, gold / lavender / sky
+ * phase colours, and one sunset gradient for every primary action.
+ *
+ * Accessibility notes (v1.6): every interactive element carries a content
+ * description and role; toggles and pills expose their state; text on
+ * coloured tiles sits on a darkened scrim so contrast stays at or above
+ * WCAG AA 4.5:1; touch targets are at least 48dp.
  */
 object Night {
     val Bg = Color(0xFF07060F)
@@ -99,12 +115,12 @@ data class Identity(
 
 private val identities = mapOf(
     "box" to Identity(Color(0xFFF7C948), Color(0xFFF08C3A), Glyph.SQUARE, "Focus", "Steady", "Four equal sides to steady the mind"),
-    "478" to Identity(Color(0xFF8E7CF0), Color(0xFF5B4BC4), Glyph.MOON, "Sleep", "Wind down", "A natural tranquilliser for sleep"),
+    "478" to Identity(Color(0xFF8E7CF0), Color(0xFF5B4BC4), Glyph.MOON, "Sleep", "Wind down", "A slow 4 · 7 · 8 rhythm for winding down"),
     "sigh" to Identity(Color(0xFF3EC6B8), Color(0xFF2E7FA8), Glyph.WAVE, "Calm", "Reset", "One double inhale, one long release"),
     "sip" to Identity(Color(0xFF5B8DEF), Color(0xFF3A4BC0), Glyph.DROP, "Sleep", "Slow down", "Three small sips, then drift off"),
-    "resonance" to Identity(Color(0xFFB07CF0), Color(0xFF7C4BC4), Glyph.RING, "Calm", "Balance", "The heart's own rhythm, 5.5 a minute"),
+    "resonance" to Identity(Color(0xFFB07CF0), Color(0xFF7C4BC4), Glyph.RING, "Calm", "Balance", "A slow, even pace — 5.5 breaths a minute"),
     "equal" to Identity(Color(0xFF9DB4F5), Color(0xFF6E7FE0), Glyph.INFINITY, "Focus", "Even out", "In and out, exactly the same length"),
-    "pursed" to Identity(Color(0xFF7CD4A8), Color(0xFF3E9E8F), Glyph.LEAF, "Calm", "Ease", "For breathless moments, gently out"),
+    "pursed" to Identity(Color(0xFF7CD4A8), Color(0xFF3E9E8F), Glyph.LEAF, "Calm", "Ease", "A slow, gentle exhale through pursed lips"),
     "belly" to Identity(Color(0xFFF5A65B), Color(0xFFE86A92), Glyph.SUN, "Calm", "Ground", "Deep into the belly, not the chest"),
     "anapana" to Identity(Color(0xFFD9BFFF), Color(0xFF9D7CF0), Glyph.LOTUS, "Focus", "Observe", "Watch the natural breath, change nothing"),
     "nadi" to Identity(Color(0xFFC9A0F5), Color(0xFF7C6CE0), Glyph.DIAMOND, "Focus", "Alternate", "Left and right, in balance"),
@@ -245,11 +261,11 @@ fun GradientButton(
 ) {
     Row(
         modifier = modifier
-            .height(58.dp)
+            .heightIn(min = 58.dp)
             .clip(RoundedCornerShape(50))
             .background(Night.SunsetBrush)
             .clickable(role = Role.Button) { onClick() }
-            .padding(horizontal = 24.dp),
+            .padding(horizontal = 24.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center
     ) {
@@ -275,17 +291,53 @@ fun GhostButton(
 ) {
     Row(
         modifier = modifier
-            .height(54.dp)
+            .heightIn(min = 54.dp)
             .clip(RoundedCornerShape(50))
             .background(Night.GlassFill)
             .border(1.dp, Night.GlassBorder, RoundedCornerShape(50))
             .clickable(role = Role.Button) { onClick() }
-            .padding(horizontal = 24.dp),
+            .padding(horizontal = 24.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center
     ) {
         Text(text = text, color = Night.TextHi, fontSize = 16.5.sp, fontWeight = FontWeight.SemiBold)
     }
+}
+
+/**
+ * Centres [content] in a width-capped column on large screens (tablets,
+ * foldables, landscape phones) and lets it fill narrow phones. Width caps
+ * follow the Material window-size breakpoints: 600dp and 840dp.
+ */
+@Composable
+fun AdaptiveContent(
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit
+) {
+    BoxWithConstraints(modifier = modifier.fillMaxSize()) {
+        val cap = when {
+            maxWidth >= 840.dp -> 720.dp
+            maxWidth >= 600.dp -> 640.dp
+            else -> maxWidth
+        }
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.TopCenter
+        ) {
+            Box(modifier = Modifier.widthIn(max = cap).fillMaxSize()) { content() }
+        }
+    }
+}
+
+/** Blends [color] toward the night background so white text on it passes AA. */
+fun scrimmed(color: Color, fraction: Float = 0.52f): Color {
+    fun mix(a: Float, b: Float) = a + (b - a) * fraction
+    return Color(
+        red = mix(color.red, Night.Bg.red),
+        green = mix(color.green, Night.Bg.green),
+        blue = mix(color.blue, Night.Bg.blue),
+        alpha = 1f
+    )
 }
 
 /** Small round glass icon button (back, close, pause…). 48dp+ touch target. */
@@ -295,18 +347,21 @@ fun RoundIconButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     tint: Color = Night.TextHi,
-    size: Dp = 48.dp
+    size: Dp = 48.dp,
+    contentDescription: String
 ) {
+    val target = if (size < 48.dp) 48.dp else size
     Box(
         modifier = modifier
-            .size(size)
+            .size(target)
             .clip(CircleShape)
             .background(Night.GlassFill)
             .border(1.dp, Night.GlassBorder, CircleShape)
+            .semantics { this.contentDescription = contentDescription }
             .clickable(role = Role.Button) { onClick() },
         contentAlignment = Alignment.Center
     ) {
-        GlyphCanvas(glyph, tint, Modifier.size(size * 0.42f))
+        GlyphCanvas(glyph, tint, Modifier.size(target * 0.42f))
     }
 }
 
@@ -329,15 +384,20 @@ fun <T> SegmentedPills(
             val isSel = value == selected
             Box(
                 modifier = Modifier
-                    .height(48.dp)
+                    .heightIn(min = 48.dp)
                     .clip(RoundedCornerShape(50))
                     .then(
                         if (isSel) Modifier.background(Night.SunsetBrush)
                         else Modifier.background(Night.GlassFill)
                             .border(1.dp, Night.GlassBorder, RoundedCornerShape(50))
                     )
+                    .semantics {
+                        selected = isSel
+                        contentDescription = label
+                        stateDescription = if (isSel) "Selected" else "Not selected"
+                    }
                     .clickable(role = Role.RadioButton) { onSelect(value) }
-                    .padding(horizontal = 18.dp),
+                    .padding(horizontal = 18.dp, vertical = 10.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
@@ -351,12 +411,17 @@ fun <T> SegmentedPills(
     }
 }
 
-/** Gradient toggle — replaces the stock Switch everywhere. */
+/**
+ * Gradient toggle — replaces the stock Switch everywhere. The visible track
+ * stays 54×32dp; the touch target is a full 64×48dp and the on/off state is
+ * exposed to accessibility services.
+ */
 @Composable
 fun GradientToggle(
     checked: Boolean,
     onChange: (Boolean) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    contentDescription: String
 ) {
     val knob by animateFloatAsState(
         targetValue = if (checked) 1f else 0f,
@@ -365,22 +430,33 @@ fun GradientToggle(
     )
     Box(
         modifier = modifier
-            .size(width = 54.dp, height = 32.dp)
-            .clip(RoundedCornerShape(50))
-            .then(
-                if (checked) Modifier.background(Night.SunsetBrush)
-                else Modifier.background(Color(0xFF3A3660))
-            )
+            .sizeIn(minWidth = 64.dp, minHeight = 48.dp)
+            .semantics {
+                this.contentDescription = contentDescription
+                toggleableState = ToggleableState(checked)
+                stateDescription = if (checked) "On" else "Off"
+            }
             .clickable(role = Role.Switch) { onChange(!checked) },
-        contentAlignment = Alignment.CenterStart
+        contentAlignment = Alignment.Center
     ) {
         Box(
             modifier = Modifier
-                .padding(start = (4 + 18 * knob).dp)
-                .size(24.dp)
-                .clip(CircleShape)
-                .background(Color.White)
-        )
+                .size(width = 54.dp, height = 32.dp)
+                .clip(RoundedCornerShape(50))
+                .then(
+                    if (checked) Modifier.background(Night.SunsetBrush)
+                    else Modifier.background(Color(0xFF3A3660))
+                ),
+            contentAlignment = Alignment.CenterStart
+        ) {
+            Box(
+                modifier = Modifier
+                    .padding(start = (4 + 18 * knob).dp)
+                    .size(24.dp)
+                    .clip(CircleShape)
+                    .background(Color.White)
+            )
+        }
     }
 }
 
