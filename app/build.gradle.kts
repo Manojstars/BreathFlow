@@ -4,6 +4,8 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
+println("::error file=app/build.gradle.kts,line=1::BFAPP after plugins block")
+
 android {
     namespace = "com.breathflow.app"
     compileSdk = 35
@@ -79,7 +81,6 @@ dependencies {
 
 // TEMPORARY CI diagnostic (removed once CI is green): report failure via
 // file annotation + step summary, channels readable without log access.
-println("::error file=app/build.gradle.kts,line=1::BFAPP app script evaluated")
 gradle.buildFinished { result ->
     val failure = result.failure
     val sb = StringBuilder()
