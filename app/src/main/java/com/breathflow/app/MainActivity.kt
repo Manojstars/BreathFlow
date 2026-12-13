@@ -2,10 +2,10 @@ package com.breathflow.app
 
 import android.os.Bundle
 import android.provider.Settings
-import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -34,8 +34,10 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // Keep the screen awake while a practice is open.
-        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        // Edge-to-edge: the starfield bleeds under the system bars while
+        // content keeps clear of them via safe-drawing insets padding.
+        // The screen is kept awake only during a live session (StageContent).
+        enableEdgeToEdge()
 
         prefs = Prefs(this)
         voice = CueVoice(this).apply {
