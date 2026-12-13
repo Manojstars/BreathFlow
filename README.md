@@ -24,8 +24,9 @@ prevent any medical condition and is not a substitute for medical advice.
 ## Building
 
 Native Kotlin + Jetpack Compose, minSdk 24, targetSdk 36. CI
-(`.github/workflows/build-apk.yml`) runs unit tests and lint, then builds a
-signed release APK + AAB and publishes them to the GitHub release.
+(`.github/workflows/build-apk.yml`) builds the signed release APK and
+publishes it to the GitHub release. A workflow upgrade adding unit-test/lint
+gates and the AAB build is prepared and pending maintainer paste.
 Signing: see [RELEASE_SIGNING.md](RELEASE_SIGNING.md).
 
 ## Releases
