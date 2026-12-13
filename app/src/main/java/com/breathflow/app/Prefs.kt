@@ -92,6 +92,37 @@ class Prefs(context: Context) {
 
     fun totalMinutes(): Int = history().sumOf { it.seconds } / 60
 
+    /** Deletes every recorded session and streak. Settings are kept. */
+    fun deleteHistory() {
+        sp.edit().remove(KEY_HISTORY).apply()
+    }
+
+    /** Deletes all local BreathFlow data: history, streaks and settings. */
+    fun deleteAllData() {
+        sp.edit().clear().apply()
+    }
+
+    /**
+     * A portable copy of the practice history as plain text, for the
+     * system share sheet. Nothing is uploaded anywhere by the app itself.
+     */
+    fun exportHistoryText(): String {
+        val records = history().reversed() // oldest first
+        if (records.isEmpty()) return "BreathFlow practice history\n\nNo sessions recorded yet."
+        val names = allTechniques.associate { it.id to it.name }
+        val fmt = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).apply {
+            timeZone = java.util.TimeZone.getTimeZone("UTC")
+        }
+        val lines = records.map { r ->
+            val date = fmt.format(java.util.Date(r.epochDay * 86_400_000L))
+            val name = names[r.techniqueId] ?: r.techniqueId
+            "$date · $name · ${r.seconds / 60}:${"%02d".format(r.seconds % 60)} · ${r.rounds} rounds"
+        }
+        return "BreathFlow practice history\n" +
+            "${records.size} sessions · ${totalMinutes()} minutes total\n\n" +
+            lines.joinToString("\n")
+    }
+
     private companion object {
         const val KEY_HISTORY = "history_v1"
 
