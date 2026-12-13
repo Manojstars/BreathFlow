@@ -1,3 +1,4 @@
+println("::error file=settings.gradle.kts,line=1::BFSET settings top")
 pluginManagement {
     repositories {
         google()
