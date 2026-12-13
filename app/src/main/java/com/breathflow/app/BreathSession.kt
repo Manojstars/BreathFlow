@@ -123,7 +123,9 @@ class BreathSession(
                         )
 
                         if (elapsedMs >= durationMs) break
-                        delay(16)
+                        // ~30 fps state updates: smooth enough for the lungs
+                        // fill, half the wake-ups of a 16 ms loop.
+                        delay(33)
                     }
                 }
             }
