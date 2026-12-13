@@ -33,6 +33,22 @@ data class Technique(
     val patternLabel: String? = null
 )
 
+/** Shared caution for every technique that asks for a breath hold. */
+const val HOLD_CAUTION: String =
+    "Breath holds are not for everyone. Skip the holds, shorten them, or stop " +
+        "if you feel dizzy, light-headed, or uncomfortable. If you are pregnant " +
+        "or have high blood pressure, a heart or lung condition, epilepsy, or " +
+        "glaucoma, check with your clinician before breath-hold practice. " +
+        "Never practise holds while driving or in water."
+
+/** The app-wide wellness disclaimer, shown in the You tab and on technique pages. */
+const val WELLNESS_DISCLAIMER: String =
+    "BreathFlow is a general wellness app. It does not diagnose, treat, cure, " +
+        "or prevent any medical condition and is not a substitute for medical " +
+        "advice, diagnosis, or treatment. Breathe gently, never force a breath " +
+        "or a hold, and return to normal breathing if you feel dizzy or unwell. " +
+        "Seek medical care for concerning symptoms."
+
 /**
  * Timings verified against standard protocols on 2026-12-01 —
  * see TECHNIQUES-RESEARCH.md in the repo for the source for every pattern.
@@ -42,13 +58,14 @@ val allTechniques = listOf(
         id = "box",
         name = "Box breathing",
         origin = "Western · used by Navy SEALs and clinicians",
-        summary = "Four equal counts: in, hold, out, hold — all through the nose, after one full exhale to empty. Steadies focus and calms stress quickly. About five minutes is a full practice.",
+        summary = "Four equal counts: in, hold, out, hold — all through the nose, after one full exhale to empty. Many people use it to steady their focus. About five minutes is a full practice.",
         steps = listOf(
             Step(PhaseType.INHALE, 4000, "Breathe in through your nose"),
             Step(PhaseType.HOLD_FULL, 4000, "Hold — lungs full"),
             Step(PhaseType.EXHALE, 4000, "Breathe out slowly"),
             Step(PhaseType.HOLD_EMPTY, 4000, "Hold — lungs empty")
-        )
+        ),
+        caution = HOLD_CAUTION
     ),
     Technique(
         id = "478",
@@ -60,13 +77,14 @@ val allTechniques = listOf(
             Step(PhaseType.HOLD_FULL, 7000),
             Step(PhaseType.EXHALE, 8000, "Whoosh out through your mouth")
         ),
-        cycles = 4
+        cycles = 4,
+        caution = HOLD_CAUTION
     ),
     Technique(
         id = "sigh",
         name = "Physiological sigh",
-        origin = "Western · Stanford research, 2023",
-        summary = "One full inhale through the nose, a second short sip on top, then one long slow exhale through the mouth. One to three sighs calm you in the moment; repeated steadily for about five minutes it becomes cyclic sighing, the pattern that beat mindfulness for mood in the Stanford trial.",
+        origin = "Western · cyclic sighing research, 2023",
+        summary = "One full inhale through the nose, a second short sip on top, then one long slow exhale through the mouth. One to three sighs can feel calming in the moment; repeated steadily for about five minutes it becomes cyclic sighing, a pattern studied in a 2023 Stanford trial of daily breathwork (Balban et al., Cell Reports Medicine).",
         steps = listOf(
             Step(PhaseType.INHALE, 2000, "Breathe in through your nose"),
             Step(PhaseType.SIP, 1000, "Top up — one short extra sip"),
@@ -90,7 +108,7 @@ val allTechniques = listOf(
         id = "resonance",
         name = "Coherent breathing",
         origin = "Western · heart-rate variability research",
-        summary = "About 5.5 breaths per minute — the heart's resonance frequency — even in and out, no holds. Balances the nervous system.",
+        summary = "About 5.5 breaths per minute — a slow, even pace often used in heart-rate-variability practice — in and out the same length, with no holds. Many people find it steadying.",
         steps = listOf(
             Step(PhaseType.INHALE, 5500),
             Step(PhaseType.EXHALE, 5500)
@@ -109,8 +127,8 @@ val allTechniques = listOf(
     Technique(
         id = "pursed",
         name = "Pursed-lip breathing",
-        origin = "Western · used in COPD and breathlessness care",
-        summary = "Breathe in through the nose for 2, then out for at least twice as long through pursed lips, as if cooling hot soup. Eases breathlessness.",
+        origin = "Western · slow-exhale practice",
+        summary = "Breathe in through the nose for 2, then out for at least twice as long through pursed lips, as if cooling hot soup. A slow, extended exhale that many people find soothing. This is a general wellness practice, not a treatment for any lung condition — if breathlessness is new, severe, or getting worse, please seek medical care.",
         steps = listOf(
             Step(PhaseType.INHALE, 2000, "Breathe in through your nose"),
             Step(PhaseType.EXHALE, 4000, "Out slowly through pursed lips")
@@ -196,6 +214,6 @@ val allTechniques = listOf(
         },
         cycles = 3,
         patternLabel = "30 strokes · slow breaths · × 3 rounds",
-        caution = "Do not practise if you are pregnant or have high blood pressure, heart disease, a hernia, epilepsy, glaucoma, or recent abdominal or chest surgery. Practise on an empty stomach and stop if you feel dizzy."
+        caution = "Do not practise if you are pregnant or have high blood pressure, heart disease, a hernia, epilepsy, glaucoma, or recent abdominal or chest surgery. Practise on an empty stomach, seated, and stop if you feel dizzy. Never practise while driving or in water."
     )
 )
