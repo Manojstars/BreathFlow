@@ -425,7 +425,7 @@ private fun DetailContent(
                 Row(modifier = Modifier.horizontalScroll(rememberScrollState())) {
                     SegmentedPills(
                         options = lengthOptions,
-                        selected = lengthMin,
+                        selectedValue = lengthMin,
                         onSelect = onLength
                     )
                 }
@@ -439,7 +439,7 @@ private fun DetailContent(
                 Spacer(Modifier.height(10.dp))
                 SegmentedPills(
                     options = Pace.entries.map { it to it.label },
-                    selected = pace,
+                    selectedValue = pace,
                     onSelect = onPace
                 )
 
