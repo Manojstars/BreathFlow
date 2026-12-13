@@ -8,8 +8,9 @@ push (6 of 9 files) and should not be used.
 - Completed the v1.5 icon set (adaptive icon foreground + launcher entries)
   and added a pre-API-26 layered launcher icon.
 - Targets Android 16 (API 36); updated Android Gradle Plugin, Kotlin, and
-  Compose libraries. Release builds now produce both APK and AAB with R8
-  minification and resource shrinking enabled.
+  Compose libraries. Release builds use R8 minification and resource shrinking; the signed APK
+  is published by CI (the AAB-producing workflow upgrade is prepared and
+  lands with the next workflow update).
 - Privacy policy and support pages published; linked in-app under
   You → Privacy & support. Data Safety declarations reconciled
   (store/DATA-SAFETY.md).
@@ -29,8 +30,9 @@ push (6 of 9 files) and should not be used.
   wrapping.
 - The screen stays awake only during a session. Session timer updates at
   ~30 fps. Voice-guide unavailability is now surfaced honestly.
-- CI: SHA-pinned actions, unit-test and lint gates, no-INTERNET gate,
-  Dependabot, least-privilege workflow permissions. The one-time keystore
+- CI: Dependabot (Gradle + Actions) enabled; SHA-pinned actions with
+  unit-test/lint/no-INTERNET gates are prepared in the workflow upgrade
+  pending maintainer paste (workflow files need maintainer write access). The one-time keystore
   bootstrap workflow was retired (it was never pushed to this repo).
 
 ## v1.5 — superseded
