@@ -6,4 +6,3 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose") version "2.1.20" apply false
 }
 
-println("::error file=build.gradle.kts,line=1::BFROOT root script end")
