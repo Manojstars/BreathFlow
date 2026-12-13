@@ -75,3 +75,19 @@ dependencies {
 
     testImplementation("junit:junit:4.13.2")
 }
+
+// TEMPORARY CI diagnostic (removed once CI is green).
+println("::error::BFAPP app script evaluated")
+gradle.buildFinished { result ->
+    val failure = result.failure
+    if (failure != null) {
+        var current: Throwable? = failure
+        var depth = 0
+        while (current != null && depth < 8) {
+            val msg = (current.message ?: current.javaClass.name).replace("\n", " | ")
+            println("::error::BFAPP depth=$depth $msg")
+            current = current.cause
+            depth++
+        }
+    }
+}
