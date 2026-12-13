@@ -1,4 +1,3 @@
-println("::error file=settings.gradle.kts,line=1::BFSET settings top")
 pluginManagement {
     repositories {
         google()
@@ -19,7 +18,6 @@ rootProject.name = "BreathFlow"
 include(":app")
 
 
-println("::error file=settings.gradle.kts,line=1::BFSET settings end")
 gradle.buildFinished(object : org.gradle.api.Action<org.gradle.BuildResult> {
     override fun execute(result: org.gradle.BuildResult) {
         val failure = result.failure
