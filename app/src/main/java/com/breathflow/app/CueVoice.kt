@@ -19,6 +19,10 @@ class CueVoice(context: Context) {
 
     private var ttsReady = false
 
+    /** True once the device text-to-speech engine is usable. */
+    val voiceAvailable: Boolean
+        get() = ttsReady
+
     private val tts: TextToSpeech = TextToSpeech(context) { status ->
         ttsReady = status == TextToSpeech.SUCCESS
         if (ttsReady) configureVoice()
