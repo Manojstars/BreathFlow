@@ -21,15 +21,19 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -53,11 +57,19 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import android.app.Activity
+import android.view.WindowManager
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -72,6 +84,7 @@ import com.breathflow.app.PhaseType
 import com.breathflow.app.Prefs
 import com.breathflow.app.Step
 import com.breathflow.app.Technique
+import com.breathflow.app.WELLNESS_DISCLAIMER
 import kotlinx.coroutines.delay
 
 private val lengthOptions = listOf(0 to "Open", 5 to "5 min", 10 to "10 min", 15 to "15 min", 20 to "20 min")
@@ -282,7 +295,8 @@ private fun DetailContent(
     val identity = identityOf(technique)
     Box(modifier = Modifier.fillMaxSize()) {
         StarfieldBackground(ambient = ambient)
-        Column(modifier = Modifier.fillMaxSize()) {
+        AdaptiveContent {
+        Column(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
             Column(
                 modifier = Modifier
                     .weight(1f)
@@ -294,7 +308,7 @@ private fun DetailContent(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    RoundIconButton(Glyph.BACK, onBack)
+                    RoundIconButton(Glyph.BACK, onBack, contentDescription = "Back")
                     Text(
                         text = "TECHNIQUE",
                         style = MaterialTheme.typography.labelLarge,
@@ -304,7 +318,8 @@ private fun DetailContent(
                     )
                     RoundIconButton(
                         glyph = if (soundOn) Glyph.BELL else Glyph.CLOSE,
-                        onClick = { onSound(!soundOn) }
+                        onClick = { onSound(!soundOn) },
+                        contentDescription = if (soundOn) "Ambient sound on. Turn off" else "Ambient sound off. Turn on"
                     )
                 }
                 Spacer(Modifier.height(16.dp))
@@ -313,7 +328,7 @@ private fun DetailContent(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(218.dp)
+                        .heightIn(min = 218.dp)
                         .clip(RoundedCornerShape(28.dp))
                         .background(
                             Brush.verticalGradient(
@@ -383,6 +398,13 @@ private fun DetailContent(
                         )
                     }
                 }
+
+                Spacer(Modifier.height(14.dp))
+                Text(
+                    text = WELLNESS_DISCLAIMER,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Night.TextLow
+                )
 
                 Spacer(Modifier.height(22.dp))
                 Text(
@@ -464,6 +486,7 @@ private fun DetailContent(
                 )
             }
         }
+        }
     }
 }
 
@@ -488,7 +511,7 @@ private fun PatternTimeline(technique: Technique) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(64.dp)
+                .heightIn(min = 64.dp)
                 .clip(RoundedCornerShape(16.dp))
                 .background(
                     Brush.horizontalGradient(listOf(Night.Gold.copy(alpha = 0.30f), Night.Lavender.copy(alpha = 0.30f), Night.Sky.copy(alpha = 0.30f)))
@@ -532,7 +555,14 @@ private fun PatternTimeline(technique: Technique) {
         idx
     }
 
-    Box(modifier = Modifier.fillMaxWidth()) {
+    val patternDescription = "Breathing pattern: " + technique.steps.joinToString(", ") {
+        "${phaseWord(it.type)} ${secondsText(it.millis)} seconds"
+    }
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .semantics(mergeDescendants = true) { contentDescription = patternDescription }
+    ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -543,7 +573,7 @@ private fun PatternTimeline(technique: Technique) {
                 Column(
                     modifier = Modifier
                         .weight(weights[index])
-                        .height(64.dp)
+                        .heightIn(min = 64.dp)
                         .clip(RoundedCornerShape(16.dp))
                         .background(col.copy(alpha = if (isActive) 0.38f else 0.20f))
                         .border(
@@ -622,7 +652,7 @@ private fun OptionToggleRow(
             Text(text = title, style = MaterialTheme.typography.titleMedium, color = Night.TextHi)
             Text(text = subtitle, style = MaterialTheme.typography.bodySmall, color = Night.TextLow)
         }
-        GradientToggle(checked = checked, onChange = onChange)
+        GradientToggle(checked = checked, onChange = onChange, contentDescription = title)
     }
 }
 
@@ -630,6 +660,7 @@ private fun OptionToggleRow(
 // Stage: three things only — the visual, a slim progress bar, one pause button.
 // ---------------------------------------------------------------------------
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun StageContent(
     technique: Technique,
@@ -643,209 +674,255 @@ private fun StageContent(
     val pills = phasePills(technique)
     val activePill = pills.indexOfFirst { it.type == state.phase }
     val progress = if (state.sessionProgress > 0f) state.sessionProgress else state.phaseProgress
+    val context = LocalContext.current
+
+    // Keep the screen awake only while a session stage is on screen.
+    DisposableEffect(Unit) {
+        val window = (context as? Activity)?.window
+        window?.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        onDispose { window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) }
+    }
 
     Box(modifier = Modifier.fillMaxSize()) {
         StarfieldBackground(ambient = ambient)
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 20.dp, vertical = 14.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                RoundIconButton(Glyph.CLOSE, onEnd)
+        AdaptiveContent {
+            BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+                // The visual is capped by width, height and an absolute
+                // ceiling so landscape and tablet layouts never push the
+                // controls off-screen; the column also scrolls as a backstop.
+                val visualSize = minOf(maxWidth - 40.dp, maxHeight * 0.52f, 520.dp)
+                    .coerceAtLeast(180.dp)
                 Column(
-                    modifier = Modifier.weight(1f),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Text(
-                        text = technique.name,
-                        style = MaterialTheme.typography.titleLarge,
-                        color = Night.TextHi,
-                        textAlign = TextAlign.Center
-                    )
-                    Text(
-                        text = when {
-                            state.totalCycles > 0 -> "ROUND ${state.cycle} OF ${state.totalCycles}"
-                            state.cycle > 0 -> "ROUND ${state.cycle}"
-                            else -> ""
-                        },
-                        style = MaterialTheme.typography.labelLarge,
-                        color = Night.TextLow,
-                        textAlign = TextAlign.Center
-                    )
-                }
-                Spacer(Modifier.size(48.dp))
-            }
-            Spacer(Modifier.height(14.dp))
-
-            // Phase pills — the active one lit in its phase colour, done ones ticked
-            if (technique.patternLabel == null && pills.size > 1) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.Center
-                ) {
-                    pills.forEachIndexed { i, step ->
-                        val col = phaseColor(step.type)
-                        val isActive = i == activePill && !state.paused
-                        val isDone = i < activePill
-                        Row(
-                            modifier = Modifier
-                                .padding(horizontal = 3.dp)
-                                .clip(RoundedCornerShape(50))
-                                .background(if (isActive) col.copy(alpha = 0.22f) else Night.GlassFill)
-                                .border(
-                                    1.dp,
-                                    if (isActive) col else Night.GlassBorder,
-                                    RoundedCornerShape(50)
-                                )
-                                .padding(horizontal = 13.dp, vertical = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = "${phaseWord(step.type)} · ${secondsText(step.millis)}",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = if (isActive) col else Night.TextLow,
-                                fontWeight = if (isActive) FontWeight.Bold else FontWeight.Medium
-                            )
-                            if (isDone) {
-                                Spacer(Modifier.width(5.dp))
-                                GlyphCanvas(Glyph.CHECK, col, Modifier.size(12.dp))
-                            }
-                        }
-                    }
-                }
-            }
-
-            // The visual, resting in a soft glow tinted by the live phase
-            val glowCol by animateColorAsState(
-                targetValue = phaseColor(state.phase),
-                animationSpec = tween(700),
-                label = "stageGlow"
-            )
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .aspectRatio(1f)
-                    .semantics { contentDescription = "Breathing guide. ${state.phase.label}" }
-            ) {
-                Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .background(
-                            Brush.radialGradient(
-                                listOf(glowCol.copy(alpha = 0.13f), Color.Transparent)
-                            )
-                        )
-                )
-                BreathVisual(
-                    technique = technique,
-                    state = state,
-                    ambient = ambient,
-                    reduceMotion = reduceMotion,
-                    numeral = if (state.running && !state.paused) "${state.secondsLeft}" else null,
-                    modifier = Modifier.fillMaxSize()
-                )
-            }
-
-            // The reel's signature: the breath pattern as a glowing trace
-            Spacer(Modifier.height(10.dp))
-            BreathTrace(
-                technique = technique,
-                state = state,
-                paceFactor = pace.factor,
-                ambient = ambient,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(64.dp)
-            )
-            Spacer(Modifier.height(6.dp))
-
-            // Phase word + cue, crossfading as phases change (250 ms)
-            AnimatedContent(
-                targetState = if (state.paused) "Paused" else state.phase.label,
-                transitionSpec = { fadeIn(tween(250)) togetherWith fadeOut(tween(180)) },
-                label = "phaseWord"
-            ) { word ->
-                Text(
-                    text = word,
-                    style = MaterialTheme.typography.displaySmall,
-                    fontFamily = FontFamily.Serif,
-                    fontWeight = FontWeight.SemiBold,
-                    letterSpacing = 1.2.sp,
-                    color = Night.TextHi,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
-            AnimatedContent(
-                targetState = if (state.paused) "Take your time" else state.cue ?: "",
-                transitionSpec = { fadeIn(tween(250)) togetherWith fadeOut(tween(180)) },
-                label = "cueLine"
-            ) { cue ->
-                Text(
-                    text = cue,
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = Night.TextMid,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
-
-            Spacer(Modifier.weight(1f))
-
-            // Slim progress bar
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(5.dp)
-                    .clip(RoundedCornerShape(50))
-                    .background(Color.White.copy(alpha = 0.10f))
-            ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth(progress.coerceIn(0f, 1f))
-                        .fillMaxHeight()
-                        .clip(RoundedCornerShape(50))
-                        .background(Night.SunsetBrush)
-                )
-            }
-            Spacer(Modifier.height(14.dp))
-
-            // One round pause button, time on the left, a quiet End on the right
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = state.sessionSecondsLeft?.let { "${mmss(it)} left" }
-                        ?: "${mmss(state.elapsedSeconds)} in",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = Night.TextMid,
-                    modifier = Modifier.weight(1f)
-                )
-                RoundIconButton(
-                    glyph = if (state.paused) Glyph.PLAY else Glyph.PAUSE,
-                    onClick = onPauseResume,
-                    size = 60.dp
-                )
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(48.dp)
-                        .clickable(role = Role.Button) { onEnd() },
-                    contentAlignment = Alignment.CenterEnd
+                        .safeDrawingPadding()
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = 20.dp, vertical = 14.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Text(
-                        text = "End",
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = Night.TextMid
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        RoundIconButton(Glyph.CLOSE, onEnd, contentDescription = "End session")
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Text(
+                                text = technique.name,
+                                style = MaterialTheme.typography.titleLarge,
+                                color = Night.TextHi,
+                                textAlign = TextAlign.Center
+                            )
+                            Text(
+                                text = when {
+                                    state.totalCycles > 0 -> "ROUND ${state.cycle} OF ${state.totalCycles}"
+                                    state.cycle > 0 -> "ROUND ${state.cycle}"
+                                    else -> ""
+                                },
+                                style = MaterialTheme.typography.labelLarge,
+                                color = Night.TextLow,
+                                textAlign = TextAlign.Center
+                            )
+                        }
+                        Spacer(Modifier.size(48.dp))
+                    }
+                    Spacer(Modifier.height(14.dp))
+
+                    // Phase pills wrap onto extra lines at large font scales.
+                    if (technique.patternLabel == null && pills.size > 1) {
+                        FlowRow(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.Center,
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            pills.forEachIndexed { i, step ->
+                                val col = phaseColor(step.type)
+                                val isActive = i == activePill && !state.paused
+                                val isDone = i < activePill
+                                Row(
+                                    modifier = Modifier
+                                        .padding(horizontal = 3.dp)
+                                        .clip(RoundedCornerShape(50))
+                                        .background(if (isActive) col.copy(alpha = 0.22f) else Night.GlassFill)
+                                        .border(
+                                            1.dp,
+                                            if (isActive) col else Night.GlassBorder,
+                                            RoundedCornerShape(50)
+                                        )
+                                        .semantics {
+                                            contentDescription =
+                                                "${phaseWord(step.type)}, ${secondsText(step.millis)} seconds"
+                                            stateDescription = when {
+                                                isActive -> "Current phase"
+                                                isDone -> "Completed"
+                                                else -> "Upcoming"
+                                            }
+                                        }
+                                        .padding(horizontal = 13.dp, vertical = 8.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        text = "${phaseWord(step.type)} · ${secondsText(step.millis)}",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = if (isActive) col else Night.TextLow,
+                                        fontWeight = if (isActive) FontWeight.Bold else FontWeight.Medium
+                                    )
+                                    if (isDone) {
+                                        Spacer(Modifier.width(5.dp))
+                                        GlyphCanvas(Glyph.CHECK, col, Modifier.size(12.dp))
+                                    }
+                                }
+                            }
+                        }
+                        Spacer(Modifier.height(10.dp))
+                    }
+
+                    // The visual, resting in a soft glow tinted by the live phase
+                    val glowCol by animateColorAsState(
+                        targetValue = phaseColor(state.phase),
+                        animationSpec = tween(700),
+                        label = "stageGlow"
                     )
+                    Box(
+                        modifier = Modifier
+                            .size(visualSize)
+                            .semantics {
+                                contentDescription = "Breathing guide. ${state.phase.label}" +
+                                    if (state.paused) ". Paused" else ". ${state.secondsLeft} seconds left in this phase"
+                            }
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .background(
+                                    Brush.radialGradient(
+                                        listOf(glowCol.copy(alpha = 0.13f), Color.Transparent)
+                                    )
+                                )
+                        )
+                        BreathVisual(
+                            technique = technique,
+                            state = state,
+                            ambient = ambient,
+                            reduceMotion = reduceMotion,
+                            numeral = if (state.running && !state.paused) "${state.secondsLeft}" else null,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    }
+
+                    // The reel's signature: the breath pattern as a glowing trace
+                    Spacer(Modifier.height(10.dp))
+                    BreathTrace(
+                        technique = technique,
+                        state = state,
+                        paceFactor = pace.factor,
+                        ambient = ambient,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(64.dp)
+                            .semantics {
+                                contentDescription =
+                                    "Breath pattern trace. Current phase: ${phaseWord(state.phase)}"
+                            }
+                    )
+                    Spacer(Modifier.height(6.dp))
+
+                    // Phase word + cue, announced politely to screen readers
+                    AnimatedContent(
+                        targetState = if (state.paused) "Paused" else state.phase.label,
+                        transitionSpec = { fadeIn(tween(250)) togetherWith fadeOut(tween(180)) },
+                        label = "phaseWord"
+                    ) { word ->
+                        Text(
+                            text = word,
+                            style = MaterialTheme.typography.displaySmall,
+                            fontFamily = FontFamily.Serif,
+                            fontWeight = FontWeight.SemiBold,
+                            letterSpacing = 1.2.sp,
+                            color = Night.TextHi,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .semantics { liveRegion = LiveRegionMode.Polite }
+                        )
+                    }
+                    AnimatedContent(
+                        targetState = if (state.paused) "Take your time" else state.cue ?: "",
+                        transitionSpec = { fadeIn(tween(250)) togetherWith fadeOut(tween(180)) },
+                        label = "cueLine"
+                    ) { cue ->
+                        Text(
+                            text = cue,
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = Night.TextMid,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+
+                    Spacer(Modifier.height(18.dp))
+
+                    // Slim progress bar
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(5.dp)
+                            .clip(RoundedCornerShape(50))
+                            .background(Color.White.copy(alpha = 0.10f))
+                            .semantics {
+                                contentDescription = "Session progress"
+                                progressBarRangeInfo =
+                                    ProgressBarRangeInfo(progress.coerceIn(0f, 1f), 0f..1f)
+                            }
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth(progress.coerceIn(0f, 1f))
+                                .fillMaxHeight()
+                                .clip(RoundedCornerShape(50))
+                                .background(Night.SunsetBrush)
+                        )
+                    }
+                    Spacer(Modifier.height(14.dp))
+
+                    // One round pause button, time on the left, a quiet End on the right
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = state.sessionSecondsLeft?.let { "${mmss(it)} left" }
+                                ?: "${mmss(state.elapsedSeconds)} in",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = Night.TextMid,
+                            modifier = Modifier.weight(1f)
+                        )
+                        RoundIconButton(
+                            glyph = if (state.paused) Glyph.PLAY else Glyph.PAUSE,
+                            onClick = onPauseResume,
+                            size = 60.dp,
+                            contentDescription = if (state.paused) "Resume session" else "Pause session"
+                        )
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .heightIn(min = 48.dp)
+                                .semantics { contentDescription = "End session" }
+                                .clickable(role = Role.Button) { onEnd() },
+                            contentAlignment = Alignment.CenterEnd
+                        ) {
+                            Text(
+                                text = "End",
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = Night.TextMid
+                            )
+                        }
+                    }
+                    Spacer(Modifier.height(6.dp))
                 }
             }
-            Spacer(Modifier.height(6.dp))
         }
     }
 }
@@ -882,9 +959,12 @@ private fun CompletionScreen(
                 )
             }
         }
+        AdaptiveContent {
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .safeDrawingPadding()
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 24.dp, vertical = 20.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
@@ -985,7 +1065,7 @@ private fun CompletionScreen(
                 }
             }
 
-            Spacer(Modifier.weight(1f))
+            Spacer(Modifier.height(26.dp))
             GradientButton(
                 text = "Back to home",
                 onClick = onHome,
@@ -998,6 +1078,7 @@ private fun CompletionScreen(
                 modifier = Modifier.fillMaxWidth()
             )
             Spacer(Modifier.height(8.dp))
+        }
         }
     }
 }
