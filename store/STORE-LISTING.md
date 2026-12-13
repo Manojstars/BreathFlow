@@ -3,8 +3,15 @@
 Every claim below is true of the v1.6 build. Do not add features here
 before they ship.
 
-## App name
-BreathFlow
+## App name (Play title, 27 of 30 chars)
+BreathFlow: Night Breathing
+
+Title decision (R18/R19, 2026-12-13): the bare name "BreathFlow" already
+belongs to several unrelated breathing apps on Play (e.g. com.topapp.breathflow,
+com.bitechunk.breathflow, com.ozgur.breathflow), so the Play title carries the
+distinctive "Night Breathing" element matching this app's night-sky stage.
+In-app name stays "BreathFlow"; package com.breathflow.app is distinct from
+all colliding packages. No pricing/ranking/keyword stuffing in the title.
 
 ## Short description (80 chars max)
 Guided breathing under the night sky. Offline, free, no account.
