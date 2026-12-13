@@ -20,3 +20,16 @@ include(":app")
 
 
 println("::error file=settings.gradle.kts,line=1::BFSET settings end")
+gradle.buildFinished { result ->
+    val failure = result.failure
+    if (failure != null) {
+        var current: Throwable? = failure
+        var depth = 0
+        while (current != null && depth < 8) {
+            val msg = (current.message ?: current.javaClass.name).replace("\n", " | ")
+            println("::error file=settings.gradle.kts,line=1::BFSETFAIL depth=$depth $msg")
+            current = current.cause
+            depth++
+        }
+    }
+}
