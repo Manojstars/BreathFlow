@@ -19,3 +19,4 @@ rootProject.name = "BreathFlow"
 include(":app")
 
 
+println("::error file=settings.gradle.kts,line=1::BFSET settings end")
