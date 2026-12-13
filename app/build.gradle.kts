@@ -6,12 +6,12 @@ plugins {
 
 android {
     namespace = "com.breathflow.app"
-    compileSdk = 36
+    compileSdk = 35
 
     defaultConfig {
         applicationId = "com.breathflow.app"
         minSdk = 24
-        targetSdk = 36
+        targetSdk = 35
         versionCode = 7
         versionName = "1.6"
     }
