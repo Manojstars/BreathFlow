@@ -1,0 +1,22 @@
+# Android / Gradle
+.gradle/
+build/
+app/build/
+local.properties
+*.iml
+.idea/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Signing material — never commit. The release keystore lives only in
+# GitHub Actions secrets and Manu's offline backup (see RELEASE_SIGNING.md).
+*.keystore
+*.jks
+keystore-base64.txt
+.keystore-password.txt
+release.keystore
+
+# OS / editor noise
+.DS_Store
+*.swp
