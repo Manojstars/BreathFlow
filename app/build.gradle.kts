@@ -4,16 +4,14 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
-println("::error file=app/build.gradle.kts,line=1::BFAPP after plugins block")
-
 android {
     namespace = "com.breathflow.app"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.breathflow.app"
         minSdk = 24
-        targetSdk = 35
+        targetSdk = 36
         versionCode = 7
         versionName = "1.6"
     }
@@ -79,26 +77,3 @@ dependencies {
 }
 
 
-// TEMPORARY CI diagnostic (removed once CI is green): report failure via
-// file annotation + step summary, channels readable without log access.
-gradle.buildFinished { result ->
-    val failure = result.failure
-    val sb = StringBuilder()
-    if (failure != null) {
-        var current: Throwable? = failure
-        var depth = 0
-        while (current != null && depth < 8) {
-            val msg = (current.message ?: current.javaClass.name).replace("\n", " | ")
-            println("::error file=app/build.gradle.kts,line=1::BFAPP depth=$depth $msg")
-            sb.appendLine("BFAPP depth=$depth $msg")
-            current = current.cause
-            depth++
-        }
-    } else {
-        sb.appendLine("BFAPP build succeeded")
-    }
-    val summaryPath = System.getenv("GITHUB_STEP_SUMMARY")
-    if (summaryPath != null) {
-        java.io.File(summaryPath).appendText("## BFAPP diagnostic\n\n" + sb.toString() + "\n")
-    }
-}
