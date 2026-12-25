@@ -135,6 +135,9 @@ fun SessionScreen(
     var hapticsOn by remember { mutableStateOf(prefs.hapticsOn) }
     var started by remember { mutableStateOf(false) }
     var recorded by remember { mutableStateOf(false) }
+    // Idempotency key for this practice run: completion and End can both
+    // report it, but Prefs stores it exactly once.
+    var runId by remember { mutableStateOf(java.util.UUID.randomUUID().toString()) }
     var lastState by remember { mutableStateOf(BreathState()) }
 
     // One-tap Begin from the Daily Breath hero card.
@@ -165,7 +168,7 @@ fun SessionScreen(
             }
             if (!recorded) {
                 recorded = true
-                prefs.recordSession(technique.id, state.elapsedSeconds, state.cycle)
+                prefs.recordSession(technique.id, state.elapsedSeconds, state.cycle, runId)
             }
         }
     }
@@ -209,6 +212,7 @@ fun SessionScreen(
                 },
                 onAgain = {
                     recorded = false
+                    runId = java.util.UUID.randomUUID().toString()
                     session.stop()
                     started = true
                     session.start(technique, pace, lengthMin)
@@ -224,7 +228,7 @@ fun SessionScreen(
                 onEnd = {
                     if (lastState.elapsedSeconds >= 30 && !recorded) {
                         recorded = true
-                        prefs.recordSession(technique.id, lastState.elapsedSeconds, lastState.cycle)
+                        prefs.recordSession(technique.id, lastState.elapsedSeconds, lastState.cycle, runId)
                     }
                     session.stop()
                     started = false
@@ -262,6 +266,7 @@ fun SessionScreen(
                 ambient = rememberAmbient(),
                 onBegin = {
                     recorded = false
+                    runId = java.util.UUID.randomUUID().toString()
                     started = true
                     session.start(technique, pace, lengthMin)
                 },

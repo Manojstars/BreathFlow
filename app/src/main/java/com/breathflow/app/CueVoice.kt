@@ -19,12 +19,18 @@ class CueVoice(context: Context) {
 
     private var ttsReady = false
 
+    // Circuit breaker around the device TTS engine: after repeated speak
+    // failures, cues stop hammering a broken engine for a cooldown and the
+    // session carries on with chimes + on-screen cues (the fallback).
+    private val ttsBreaker = CircuitBreaker(failureThreshold = 3, cooldownMs = 60_000)
+
     /** True once the device text-to-speech engine is usable. */
     val voiceAvailable: Boolean
         get() = ttsReady
 
     private val tts: TextToSpeech = TextToSpeech(context) { status ->
         ttsReady = status == TextToSpeech.SUCCESS
+        LocalLog.event("tts_init", mapOf("ready" to ttsReady.toString()))
         if (ttsReady) configureVoice()
     }
 
@@ -74,8 +80,17 @@ class CueVoice(context: Context) {
     }
 
     fun speak(text: String) {
-        if (voiceEnabled && ttsReady) {
-            tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "cue")
+        if (!voiceEnabled || !ttsReady) return
+        if (!ttsBreaker.allowRequest()) return
+        val result = tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "cue")
+        if (result == TextToSpeech.SUCCESS) {
+            ttsBreaker.recordSuccess()
+        } else {
+            ttsBreaker.recordFailure()
+            LocalLog.event(
+                "tts_speak_failed",
+                mapOf("breakerOpen" to ttsBreaker.isOpen().toString())
+            )
         }
     }
 

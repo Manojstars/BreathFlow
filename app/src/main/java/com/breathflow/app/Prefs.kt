@@ -16,6 +16,13 @@ class Prefs(context: Context) {
 
     private val sp = context.getSharedPreferences("breathflow", Context.MODE_PRIVATE)
 
+    // Parsed-history cache: the raw stored string is the cache key, so any
+    // write (here or after a reset) invalidates automatically. This replaces
+    // re-parsing the whole history for every stat (streak, totals, today).
+    private val historyCache = BoundedCache<String, List<SessionRecord>>(maxEntries = 1)
+    private val recordGuard = IdempotencyGuard()
+    private val recordLimiter = RateLimiter(maxEvents = 30, windowMs = 60 * 60 * 1000L)
+
     var lastTechniqueId: String?
         get() = sp.getString("last_technique", null)
         set(value) { sp.edit().putString("last_technique", value).apply() }
@@ -43,64 +50,71 @@ class Prefs(context: Context) {
 
     // ---- Streaks & history (light, on-device) ----
 
-    fun recordSession(techniqueId: String, seconds: Int, rounds: Int) {
-        if (seconds < 20) return  // a tap in and out is not a practice
-        val entry = "${todayEpochDay()}|$techniqueId|$seconds|$rounds"
-        val existing = sp.getString(KEY_HISTORY, "") ?: ""
-        val joined = if (existing.isEmpty()) entry else "$existing;$entry"
-        // Keep the most recent 400 sessions — years of daily practice.
-        val trimmed = joined.split(";").takeLast(400).joinToString(";")
-        sp.edit().putString(KEY_HISTORY, trimmed).apply()
+    /**
+     * Records one finished practice. [idempotencyKey] identifies the practice
+     * run, so the completion effect and the End button reporting the same run
+     * store it exactly once. Returns true when a session was stored.
+     */
+    fun recordSession(
+        techniqueId: String,
+        seconds: Int,
+        rounds: Int,
+        idempotencyKey: String? = null
+    ): Boolean {
+        if (seconds < 20) return false  // a tap in and out is not a practice
+        if (idempotencyKey != null && !recordGuard.claim(idempotencyKey)) {
+            LocalLog.event("session_record_duplicate_ignored")
+            return false
+        }
+        if (!recordLimiter.tryAcquire()) {
+            LocalLog.event("session_record_rate_limited")
+            return false
+        }
+        val records = HistoryCodec.decode(sp.getString(KEY_HISTORY, "") ?: "") +
+            SessionRecord(todayEpochDay(), techniqueId, seconds, rounds)
+        sp.edit().putString(KEY_HISTORY, HistoryCodec.encode(records)).apply()
+        historyCache.clear()
+        LocalLog.event("session_recorded", mapOf("sessions" to records.size.toString()))
+        return true
     }
 
+    /** Newest-first history, parsed once and cached until the stored value changes. */
     fun history(): List<SessionRecord> {
         val raw = sp.getString(KEY_HISTORY, "") ?: ""
-        if (raw.isEmpty()) return emptyList()
-        return raw.split(";").mapNotNull { part ->
-            val f = part.split("|")
-            if (f.size != 4) null
-            else SessionRecord(
-                epochDay = f[0].toLongOrNull() ?: return@mapNotNull null,
-                techniqueId = f[1],
-                seconds = f[2].toIntOrNull() ?: 0,
-                rounds = f[3].toIntOrNull() ?: 0
-            )
-        }.reversed()  // newest first
+        historyCache.get(raw)?.let { return it }
+        val parsed = localPerf.measure("history_parse") { HistoryCodec.decode(raw).reversed() }
+        historyCache.put(raw, parsed)
+        return parsed
     }
+
+    /** All headline stats from a single pass over the (cached) history. */
+    fun stats(): HistoryStats = historyStats(history(), todayEpochDay())
 
     /** Consecutive days practised, counting today (or yesterday if today is still to come). */
-    fun streakDays(): Int {
-        val days = history().map { it.epochDay }.toSet()
-        if (days.isEmpty()) return 0
-        var day = todayEpochDay()
-        if (day !in days) {
-            day -= 1  // today not practised yet — the streak is alive until midnight
-            if (day !in days) return 0
-        }
-        var streak = 0
-        while (day in days) {
-            streak++
-            day--
-        }
-        return streak
-    }
+    fun streakDays(): Int = stats().streakDays
 
-    fun practisedToday(): Boolean =
-        history().any { it.epochDay == todayEpochDay() }
+    fun practisedToday(): Boolean = stats().practisedToday
 
-    fun totalSessions(): Int = history().size
+    fun totalSessions(): Int = stats().totalSessions
 
-    fun totalMinutes(): Int = history().sumOf { it.seconds } / 60
+    fun totalMinutes(): Int = stats().totalMinutes
 
     /** Deletes every recorded session and streak. Settings are kept. */
     fun deleteHistory() {
         sp.edit().remove(KEY_HISTORY).apply()
+        historyCache.clear()
+        LocalLog.event("history_deleted")
     }
 
     /** Deletes all local BreathFlow data: history, streaks and settings. */
     fun deleteAllData() {
         sp.edit().clear().apply()
+        historyCache.clear()
+        LocalLog.event("all_data_deleted")
     }
+
+    /** Machine-readable JSON backup, for the system share sheet. */
+    fun exportHistoryJson(): String = HistoryCodec.exportJson(history().reversed())
 
     /**
      * A portable copy of the practice history as plain text, for the

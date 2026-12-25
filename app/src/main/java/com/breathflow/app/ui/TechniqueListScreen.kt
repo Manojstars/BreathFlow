@@ -30,7 +30,15 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.text.TextStyle
+import kotlinx.coroutines.delay
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -65,6 +73,11 @@ import com.breathflow.app.WELLNESS_DISCLAIMER
 import com.breathflow.app.SessionRecord
 import com.breathflow.app.Technique
 import com.breathflow.app.allTechniques
+import com.breathflow.app.historyStats
+import com.breathflow.app.localPerf
+import com.breathflow.app.normalizeSearchQuery
+import com.breathflow.app.pageOf
+import com.breathflow.app.searchTechniques
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -177,8 +190,13 @@ private fun HomeTabContent(
     onDailyBegin: (Technique) -> Unit,
     onSeeAll: () -> Unit
 ) {
-    val streak = remember(refreshKey) { prefs.streakDays() }
-    val historyDays = remember(refreshKey) { prefs.history().map { it.epochDay }.toSet() }
+    val homeHistory = remember(refreshKey) { prefs.history() }
+    val streak = remember(refreshKey) {
+        val nowMs = System.currentTimeMillis()
+        val today = Math.floorDiv(nowMs + TimeZone.getDefault().getOffset(nowMs), 86_400_000L)
+        historyStats(homeHistory, today).streakDays
+    }
+    val historyDays = remember(refreshKey) { homeHistory.map { it.epochDay }.toSet() }
     val calendar = Calendar.getInstance()
     val greeting = when (calendar.get(Calendar.HOUR_OF_DAY)) {
         in 5..11 -> "GOOD MORNING"
@@ -526,35 +544,118 @@ fun TechniqueRow(technique: Technique, onSelect: (Technique) -> Unit) {
 
 @Composable
 private fun ExploreTabContent(onSelect: (Technique) -> Unit) {
-    val groups = allTechniques.groupBy { it.origin.substringBefore(" ·") }
-    Column(
+    var query by remember { mutableStateOf("") }
+    var appliedQuery by remember { mutableStateOf("") }
+    // Debounce: typing updates the field instantly (optimistic), the filter
+    // runs once typing settles — no work per keystroke.
+    LaunchedEffect(query) {
+        delay(250)
+        appliedQuery = normalizeSearchQuery(query)
+    }
+    val searching = normalizeSearchQuery(query) != appliedQuery
+    val results = remember(appliedQuery) {
+        localPerf.measure("technique_search") { searchTechniques(appliedQuery) }
+    }
+    val groups = remember(results) { results.groupBy { it.origin.substringBefore(" ·") } }
+
+    LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState())
             .padding(horizontal = 20.dp)
     ) {
-        Spacer(Modifier.height(18.dp))
-        Text(
-            text = "Explore",
-            style = MaterialTheme.typography.headlineLarge,
-            color = Night.TextHi
-        )
-        Text(
-            text = "Every practice, grouped by the tradition it comes from.",
-            style = MaterialTheme.typography.bodyMedium,
-            color = Night.TextMid
-        )
-        groups.forEach { (tradition, techniques) ->
-            Spacer(Modifier.height(20.dp))
+        item(key = "explore-header") {
+            Spacer(Modifier.height(18.dp))
             Text(
-                text = tradition.uppercase(),
-                style = MaterialTheme.typography.labelLarge,
-                color = Night.Gold
+                text = "Explore",
+                style = MaterialTheme.typography.headlineLarge,
+                color = Night.TextHi
             )
-            Spacer(Modifier.height(4.dp))
-            techniques.forEach { TechniqueRow(it, onSelect) }
+            Text(
+                text = "Every practice, grouped by the tradition it comes from.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = Night.TextMid
+            )
+            Spacer(Modifier.height(14.dp))
+            // Search field: fixed 52dp height so results never shift the layout.
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(52.dp)
+                    .clip(RoundedCornerShape(26.dp))
+                    .background(Night.GlassFill)
+                    .border(1.dp, Night.GlassBorder, RoundedCornerShape(26.dp))
+                    .padding(horizontal = 18.dp),
+                contentAlignment = Alignment.CenterStart
+            ) {
+                if (query.isEmpty()) {
+                    Text(
+                        text = "Search practices — try \"sleep\" or \"hold\"",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = Night.TextLow
+                    )
+                }
+                BasicTextField(
+                    value = query,
+                    onValueChange = { query = it.take(60) },
+                    singleLine = true,
+                    textStyle = TextStyle(color = Night.TextHi, fontSize = 16.sp),
+                    cursorBrush = SolidColor(Night.Gold),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .semantics { contentDescription = "Search practices" }
+                )
+            }
         }
-        Spacer(Modifier.height(18.dp))
+        when {
+            searching -> {
+                // Skeleton rows reserve the exact row height while the
+                // debounced search settles — no layout shift on swap-in.
+                items(count = 4, key = { "skeleton-$it" }) { SkeletonRow() }
+            }
+            results.isEmpty() -> {
+                item(key = "explore-empty") {
+                    Spacer(Modifier.height(20.dp))
+                    GlassBox(modifier = Modifier.fillMaxWidth(), corner = 20.dp) {
+                        Column(modifier = Modifier.padding(16.dp)) {
+                            Text(
+                                text = "No practice matches \"$appliedQuery\".",
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = Night.TextHi
+                            )
+                            Spacer(Modifier.height(4.dp))
+                            Text(
+                                text = "Try a shorter word — for example \"breath\", \"sleep\" or \"yoga\".",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = Night.TextMid
+                            )
+                            Spacer(Modifier.height(12.dp))
+                            GhostButton(
+                                text = "Clear search",
+                                onClick = { query = "" },
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
+                    }
+                }
+            }
+            else -> {
+                groups.forEach { (tradition, techniques) ->
+                    item(key = "tradition-$tradition") {
+                        Spacer(Modifier.height(20.dp))
+                        Text(
+                            text = tradition.uppercase(),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = Night.Gold
+                        )
+                        Spacer(Modifier.height(4.dp))
+                    }
+                    items(techniques, key = { it.id }) { technique ->
+                        TechniqueRow(technique, onSelect)
+                    }
+                }
+            }
+        }
+        item(key = "explore-footer") { Spacer(Modifier.height(18.dp)) }
     }
 }
 
@@ -565,61 +666,81 @@ private fun ExploreTabContent(onSelect: (Technique) -> Unit) {
 @Composable
 private fun JourneyTabContent(prefs: Prefs, refreshKey: HomeTab) {
     val history = remember(refreshKey) { prefs.history() }
-    val streak = remember(refreshKey) { prefs.streakDays() }
-    val totalSessions = remember(refreshKey) { prefs.totalSessions() }
-    val totalMinutes = remember(refreshKey) { prefs.totalMinutes() }
+    // One pass for streak + totals (was four separate history parses).
+    val stats = remember(refreshKey) { prefs.stats() }
     val formatter = SimpleDateFormat("EEE d MMM", Locale.ENGLISH).apply {
         timeZone = TimeZone.getTimeZone("UTC")
     }
+    // Local pagination: render a page of history at a time, lazily composed.
+    var visibleCount by remember(refreshKey) { mutableStateOf(30) }
+    val visibleHistory = pageOf(history, visibleCount)
+    val techniqueById = remember { allTechniques.associateBy { it.id } }
 
-    Column(
+    LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState())
             .padding(horizontal = 20.dp)
     ) {
-        Spacer(Modifier.height(18.dp))
-        Text(
-            text = "Your journey",
-            style = MaterialTheme.typography.headlineLarge,
-            color = Night.TextHi
-        )
-        Text(
-            text = "Kept on this phone only — no account, no server.",
-            style = MaterialTheme.typography.bodyMedium,
-            color = Night.TextMid
-        )
-        Spacer(Modifier.height(18.dp))
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            JourneyStat(value = "$streak", label = if (streak == 1) "DAY STREAK" else "DAY STREAK", modifier = Modifier.weight(1f))
-            JourneyStat(value = "$totalSessions", label = "SESSIONS", modifier = Modifier.weight(1f))
-            JourneyStat(value = "$totalMinutes", label = "MINUTES", modifier = Modifier.weight(1f))
+        item(key = "journey-header") {
+            Spacer(Modifier.height(18.dp))
+            Text(
+                text = "Your journey",
+                style = MaterialTheme.typography.headlineLarge,
+                color = Night.TextHi
+            )
+            Text(
+                text = "Kept on this phone only — no account, no server.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = Night.TextMid
+            )
+            Spacer(Modifier.height(18.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                JourneyStat(value = "${stats.streakDays}", label = "DAY STREAK", modifier = Modifier.weight(1f))
+                JourneyStat(value = "${stats.totalSessions}", label = "SESSIONS", modifier = Modifier.weight(1f))
+                JourneyStat(value = "${stats.totalMinutes}", label = "MINUTES", modifier = Modifier.weight(1f))
+            }
+            Spacer(Modifier.height(20.dp))
+            WeekChart(history = history)
+            Spacer(Modifier.height(22.dp))
+            Text(
+                text = "HISTORY",
+                style = MaterialTheme.typography.labelLarge,
+                color = Night.TextLow
+            )
+            Spacer(Modifier.height(8.dp))
+            if (history.isEmpty()) {
+                GlassBox(modifier = Modifier.fillMaxWidth(), corner = 20.dp) {
+                    Text(
+                        text = "No sessions yet. Your first practice will appear here — and start your streak.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = Night.TextMid,
+                        modifier = Modifier.padding(16.dp)
+                    )
+                }
+            }
         }
-        Spacer(Modifier.height(20.dp))
-        WeekChart(history = history)
-        Spacer(Modifier.height(22.dp))
-        Text(
-            text = "HISTORY",
-            style = MaterialTheme.typography.labelLarge,
-            color = Night.TextLow
-        )
-        Spacer(Modifier.height(8.dp))
-        if (history.isEmpty()) {
-            GlassBox(modifier = Modifier.fillMaxWidth(), corner = 20.dp) {
-                Text(
-                    text = "No sessions yet. Your first practice will appear here — and start your streak.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = Night.TextMid,
-                    modifier = Modifier.padding(16.dp)
+        itemsIndexed(
+            visibleHistory,
+            key = { index, record ->
+                "$index-${record.epochDay}-${record.techniqueId}-${record.seconds}-${record.rounds}"
+            }
+        ) { _, record ->
+            HistoryRow(record, formatter, techniqueById[record.techniqueId])
+        }
+        if (visibleCount < history.size) {
+            item(key = "journey-more") {
+                Spacer(Modifier.height(12.dp))
+                GhostButton(
+                    text = "Show more (${history.size - visibleCount} older)",
+                    onClick = { visibleCount += 30 },
+                    modifier = Modifier.fillMaxWidth()
                 )
             }
-        } else {
-            history.take(30).forEach { record -> HistoryRow(record, formatter) }
         }
-        Spacer(Modifier.height(18.dp))
+        item(key = "journey-footer") { Spacer(Modifier.height(18.dp)) }
     }
 }
 
@@ -629,7 +750,9 @@ private fun WeekChart(history: List<SessionRecord>) {
     val nowMs = System.currentTimeMillis()
     val today = Math.floorDiv(nowMs + TimeZone.getDefault().getOffset(nowMs), 86_400_000L)
     val days = (6 downTo 0).map { today - it }  // oldest → today
-    val minutes = days.map { day -> history.filter { it.epochDay == day }.sumOf { it.seconds } / 60 }
+    val secondsByDay = history.groupBy({ it.epochDay }, { it.seconds })
+        .mapValues { (_, seconds) -> seconds.sum() }
+    val minutes = days.map { day -> (secondsByDay[day] ?: 0) / 60 }
     val maxMinutes = minutes.maxOrNull() ?: 0
     val letters = listOf("S", "M", "T", "W", "T", "F", "S")
 
@@ -738,15 +861,24 @@ private fun JourneyStat(value: String, label: String, modifier: Modifier = Modif
 }
 
 @Composable
-private fun HistoryRow(record: SessionRecord, formatter: SimpleDateFormat) {
-    val technique = allTechniques.firstOrNull { it.id == record.techniqueId }
+private fun HistoryRow(
+    record: SessionRecord,
+    formatter: SimpleDateFormat,
+    technique: Technique?
+) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        technique?.let { Medallion(identity = identityOf(it), size = 40.dp) }
+        // Reserve the medallion's space even for an unknown technique id,
+        // so rows never shift horizontally.
+        if (technique != null) {
+            Medallion(identity = identityOf(technique), size = 40.dp)
+        } else {
+            Box(Modifier.size(40.dp))
+        }
         Spacer(Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(
@@ -940,6 +1072,21 @@ private fun YouTabContent(prefs: Prefs, voice: CueVoice) {
                 }
                 runCatching {
                     context.startActivity(Intent.createChooser(share, "Export my history"))
+                }
+            },
+            modifier = Modifier.fillMaxWidth()
+        )
+        Spacer(Modifier.height(10.dp))
+        GhostButton(
+            text = "Back up my history (JSON)",
+            onClick = {
+                val share = Intent(Intent.ACTION_SEND).apply {
+                    type = "application/json"
+                    putExtra(Intent.EXTRA_SUBJECT, "BreathFlow history backup")
+                    putExtra(Intent.EXTRA_TEXT, prefs.exportHistoryJson())
+                }
+                runCatching {
+                    context.startActivity(Intent.createChooser(share, "Back up my history"))
                 }
             },
             modifier = Modifier.fillMaxWidth()

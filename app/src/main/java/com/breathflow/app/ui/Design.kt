@@ -14,7 +14,10 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -711,3 +714,46 @@ fun GlyphCanvas(glyph: Glyph, tint: Color, modifier: Modifier = Modifier) {
 /** Remembered so composables can share one random-free star/particle field. */
 @Composable
 fun rememberSeededRandom(seed: Int): Random = remember(seed) { Random(seed) }
+
+/**
+ * Skeleton placeholder with the same fixed height as a technique row, shown
+ * while a debounced search settles — content swaps in without layout shift.
+ * Static (no shimmer) so it stays calm and respects reduce-motion by design.
+ */
+@Composable
+fun SkeletonRow(modifier: Modifier = Modifier) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(72.dp)
+            .semantics { contentDescription = "Loading practices" }
+            .padding(vertical = 11.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            modifier = Modifier
+                .size(50.dp)
+                .clip(CircleShape)
+                .background(Night.GlassFill)
+                .border(1.dp, Night.GlassBorder, CircleShape)
+        )
+        Box(Modifier.size(14.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth(0.55f)
+                    .height(16.dp)
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(Night.GlassFill)
+            )
+            Spacer(Modifier.height(8.dp))
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth(0.35f)
+                    .height(12.dp)
+                    .clip(RoundedCornerShape(6.dp))
+                    .background(Night.GlassFill)
+            )
+        }
+    }
+}

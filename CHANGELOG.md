@@ -1,5 +1,22 @@
 # Changelog
 
+## Unreleased — production-hardening pass (staged locally, not released)
+
+- Explore: debounced search (250 ms) with skeleton rows, an empty state with
+  clear-search, and a lazily composed list.
+- Journey: lazily composed, paginated history (30 at a time, Show more);
+  streak/totals computed in one pass over a cached parse instead of four
+  re-parses; week chart groups by day once.
+- Session recording is idempotent per practice run and rate-limited;
+  stored history is validated on decode (corrupt entries dropped).
+- Voice guide sits behind a circuit breaker: repeated TTS failures pause
+  spoken cues for a cooldown while chimes/on-screen cues continue.
+- Structured on-device event log + local p95 latency tracker (memory-only,
+  counts/enums only, nothing leaves the phone).
+- You tab: JSON history backup export alongside the text export.
+- Docs pages: CSP/referrer/theme-color meta (no scripts, cookies or images).
+- Still fully offline: no INTERNET permission, account, ads or tracking.
+
 ## v1.6 (versionCode 7) — store-readiness release
 
 Supersedes the partial v1.5 release, which was published from an incomplete

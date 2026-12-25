@@ -12,8 +12,8 @@ android {
         applicationId = "com.breathflow.app"
         minSdk = 24
         targetSdk = 36
-        versionCode = 7
-        versionName = "1.6"
+        versionCode = 8
+        versionName = "1.7"
     }
 
     // Release signing uses ONE stable key (see RELEASE_SIGNING.md).
